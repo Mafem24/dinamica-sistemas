@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caso de manufactura — Booth Sweeney y Sterman (2000)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f5f1; --surface:#ffffff; --line:#e3e0d8; --ink:#1d1d1b; --ink2:#5f5d57; --ink3:#8c8980;
+  --accent:#1f5f8b; --accent-soft:#e6eff6;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --ref:#6b6b6b;
+  --good:#0a7a2a; --bad:#c0392b; --warn:#b26b00;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hwrap{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-weight:600}
+.brand small{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:12px;color:var(--ink2)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:7px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--accent-soft);color:var(--accent)}
+nav a .ok{color:var(--good);margin-left:4px}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+section{display:none}
+section.on{display:block}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:28px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:820px}
+.lead{color:var(--ink2);font-size:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.exp-card h3{font-size:16px}
+.exp-card .meta{font-size:13px;color:var(--ink3);margin-bottom:8px}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--surface);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:160px}
+.note{font-size:13px;color:var(--ink2)}
+.status{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--bg);color:var(--ink2);margin-top:10px}
+.status.ok{background:#e8f5ec;color:var(--good)}
+.status.err{background:#fbeaea;color:var(--bad)}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.tile .k{font-size:12px;color:var(--ink2);font-weight:500}
+.tile .v{font-size:26px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .r{font-size:12px;color:var(--ink3)}
+/* Wason */
+.cards{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0}
+.wcard{width:110px;height:150px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:52px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:all .12s}
+.wcard:hover{border-color:var(--accent)}
+.wcard.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);transform:translateY(-4px)}
+.wcard[aria-disabled=true]{cursor:default}
+/* Beer */
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stage{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;text-align:center;position:relative}
+.stage.me{border:2px solid var(--accent);background:var(--accent-soft)}
+.stage .nm{font-weight:600;font-size:13px}
+.stage .ni{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stage .pipe{font-size:11px;color:var(--ink3)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dash .tile .v{font-size:22px}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+.order-box{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:14px}
+.order-box input{width:140px;font-size:20px;font-weight:700}
+.weekbadge{white-space:nowrap;display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:3px 12px;font-weight:600;font-size:13px}
+.chart-box{position:relative;height:280px}
+.chart-box.sm{height:220px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--ink2);font-weight:600;background:var(--bg);position:sticky;top:0}
+.tablewrap{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--bg);color:var(--ink2)}
+.pill.g{background:#e8f5ec;color:var(--good)} .pill.b{background:#fbeaea;color:var(--bad)}
+.hidden{display:none!important}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.ref{font-size:12px;color:var(--ink3);border-left:3px solid var(--line);padding-left:10px;margin-top:10px}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#offline-box{margin-top:16px!important}
+code.code{display:block;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px;font-size:11px;max-height:90px;overflow:auto}
+@media (max-width:640px){.chain{grid-template-columns:repeat(2,1fr)}h1{font-size:23px}}
+</style>
+</head>
+<style>
+.draw-wrap{max-width:760px;position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;touch-action:none;user-select:none}
+.draw-wrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+.draw-wrap.locked svg{cursor:default}
+.axis text{font-size:11px;fill:#5f5d57}
+.gridl{stroke:#ece9e1;stroke-width:1}
+.crit{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.crit .ic{font-weight:700;width:20px;flex:none}
+.crit .ic.y{color:var(--good)} .crit .ic.n{color:var(--bad)}
+.crit .rf{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap}
+.scenario{font-size:15.5px;line-height:1.6}
+.slider{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center}
+.slider input{width:100%}
+.slider output{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.radio{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.radio label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);font-weight:400}
+</style>
+<body>
+<header><div class="hwrap">
+  <div class="brand">Caso de manufactura<small>Booth Sweeney y Sterman (2000), <i>Bathtub dynamics</i></small></div>
+  <nav id="nav">
+    <a href="#inicio" data-s="inicio">Inicio</a>
+    <a href="#caso" data-s="caso">1. El caso<span class="ok hidden" id="ok-caso">✓</span></a>
+    <a href="#retro" data-s="retro">2. Retroalimentación</a>
+    <a href="#simulador" data-s="simulador">3. Simulador</a>
+    <a href="#panel" data-s="panel">Panel de resultados</a>
+  </nav>
+</div></header>
+<main>
+
+<!-- ================= INICIO ================= -->
+<section id="s-inicio">
+  <h1>¿Entendemos cómo se acumula el inventario?</h1>
+  <p class="lead">Booth Sweeney y Sterman (2000) aplicaron este caso a 225 estudiantes del curso introductorio de Dinámica de Sistemas del MIT Sloan, la mayoría de MBA. El caso solo exige razonar sobre un stock (el inventario), sus flujos (producción y despachos) y una demora de cuatro semanas. Aun así, el desempeño promedio fue del 41 %, y el 89 % dibujó trayectorias de producción que violan la conservación del material.</p>
+  <div class="card" style="margin:20px 0">
+    <h3>Identificación del participante</h3>
+    <p class="note">Use un seudónimo o su código de estudiante. El código de grupo lo da el docente y sirve para filtrar los resultados del curso.</p>
+    <div class="row">
+      <div><label for="alias">Seudónimo o código</label><input type="text" id="alias" maxlength="40" placeholder="Ej.: 1020345 o Ana G."></div>
+      <div><label for="grupo">Código de grupo</label><input type="text" id="grupo" maxlength="30" placeholder="Ej.: DS-2026-2-G1"></div>
+    </div>
+    <div style="margin-top:14px"><label>¿Ha jugado antes el Juego de la cerveza (Beer Game)?</label>
+      <div class="radio"><label><input type="radio" name="bg" value="si"> Sí</label><label><input type="radio" name="bg" value="no"> No</label></div></div>
+    <div style="margin-top:14px"><button class="btn" id="btn-save-id">Guardar y continuar</button></div>
+    <div class="status" id="conn-status">Preparando la aplicación…</div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>1. El caso</h3><p class="note">Lea el escenario y dibuje la trayectoria de la producción (y, según la versión que le toque, la del inventario). Tiene un solo intento.</p></div>
+    <div class="card"><h3>2. Retroalimentación</h3><p class="note">Su dibujo se califica de inmediato con los siete criterios del artículo original y se compara con la respuesta de referencia.</p></div>
+    <div class="card"><h3>3. Simulador</h3><p class="note">Explore cómo cambia el comportamiento según la política de producción: tiempo de ajuste, atención a la producción en proceso y pronóstico de la demanda.</p></div>
+  </div>
+  <p class="ref" style="margin-top:22px">Fuente: Booth Sweeney, L. y Sterman, J. D. (2000). Bathtub dynamics: Initial results of a systems thinking inventory. <i>System Dynamics Review, 16</i>(4), 249–286. Adaptación digital: el enunciado está traducido y la escala del inventario viene dada (en el original la elegía cada participante).</p>
+</section>
+
+<!-- ================= CASO ================= -->
+<section id="s-caso">
+  <h1>1. El caso de manufactura</h1>
+  <div class="card scenario" style="max-width:900px">
+    <p>Una empresa manufacturera mantiene un inventario de producto terminado para atender los pedidos de sus clientes. Los pedidos han sido, en promedio, de <b>10.000 unidades por semana</b>. La empresa busca mantener un inventario de <b>50.000 unidades</b> para dar un excelente servicio al cliente <span id="hint-text">y ajusta su programa de producción para cerrar cualquier brecha entre el inventario deseado y el real</span>. La capacidad es suficiente, pero desde que se ajusta el programa de producción hasta que el producto queda terminado transcurren, en total, <b>cuatro semanas</b>.</p>
+    <p style="margin:0">Al inicio la producción es igual a los pedidos (10.000 unidades/semana) y el inventario está en el nivel deseado de 50.000 unidades. En la <b>semana 5</b>, los pedidos aumentan de forma repentina e inesperada en un 10 %, a 11.000 unidades/semana, y se mantienen en ese nuevo nivel.</p>
+  </div>
+  <p style="margin-top:16px"><b id="task-q"></b></p>
+  <p class="note">Mantenga presionado el botón del ratón (o el dedo) y arrastre de izquierda a derecha sobre la gráfica. Puede volver a trazar cualquier tramo. Debe completar todas las semanas, de la 0 a la 20.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Pedidos y producción (unidades/semana)</h3>
+      <div class="legend"><span><i style="background:#1d1d1b"></i>Pedidos de los clientes (dato)</span><span><i style="background:var(--s2)"></i>Su trazo de la producción</span></div>
+      <div class="draw-wrap" id="dw-prod"></div>
+      <div class="row" style="margin-top:8px"><div style="flex:0"><button class="btn sec" id="clr-prod">Borrar trazo</button></div><div class="note" id="miss-prod"></div></div>
+    </div>
+    <div class="card" id="card-inv"><h3>Inventario (unidades)</h3>
+      <div class="legend"><span><i style="background:#6b6b6b"></i>Inventario deseado (50.000)</span><span><i style="background:var(--s1)"></i>Su trazo del inventario</span></div>
+      <div class="draw-wrap" id="dw-inv"></div>
+      <div class="row" style="margin-top:8px"><div style="flex:0"><button class="btn sec" id="clr-inv">Borrar trazo</button></div><div class="note" id="miss-inv"></div></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:16px"><div style="flex:0"><button class="btn" id="btn-submit">Enviar mi respuesta</button></div><div class="note" id="submit-msg"></div></div>
+</section>
+
+<!-- ================= RETROALIMENTACIÓN ================= -->
+<section id="s-retro">
+  <h1>2. Retroalimentación</h1>
+  <div id="retro-empty" class="card"><p style="margin:0">Primero responda el caso. <a href="#caso">Ir al caso</a></p></div>
+  <div id="retro-body" class="hidden">
+    <div class="grid g4" id="retro-tiles"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Producción: su trazo y la respuesta de referencia</h3>
+        <div class="legend"><span><i style="background:#1d1d1b"></i>Pedidos</span><span><i style="background:var(--s2)"></i>Su producción</span><span><i style="background:#6b6b6b"></i>Referencia</span></div>
+        <div class="chart-box"><canvas id="ch-r-prod"></canvas></div></div>
+      <div class="card"><h3>Inventario: lo que implica su producción</h3>
+        <div class="legend" id="lg-r-inv"></div>
+        <div class="chart-box"><canvas id="ch-r-inv"></canvas></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Criterios de calificación</h3><p class="note">Entre paréntesis, el porcentaje de estudiantes del MIT que cumplió cada criterio.</p><div id="crit-list"></div></div>
+      <div class="card"><h3>Cómo razonar el caso</h3>
+        <p class="note">El inventario es un stock: solo cambia por la diferencia entre lo que entra (producción) y lo que sale (despachos = pedidos). Durante las cuatro semanas de demora, la producción sigue en 10.000 mientras salen 11.000, así que el inventario cae 1.000 unidades por semana hasta 46.000 en la semana 9.</p>
+        <p class="note">Para recuperar el nivel deseado, la producción no puede limitarse a igualar los nuevos pedidos: debe superarlos hasta reponer las 4.000 unidades perdidas (por ejemplo, 12.000 durante cuatro semanas o 13.000 durante dos). Cualquier forma sirve si el área del exceso es de 4.000 unidades. Después la producción se estabiliza en 11.000 y el inventario en 50.000.</p>
+        <p class="note" id="retro-own"></p>
+        <a class="btn sec" href="#simulador">Explorar en el simulador →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULADOR ================= -->
+<section id="s-simulador">
+  <h1>3. Simulador de la política de producción</h1>
+  <p class="lead">La empresa inicia la producción con esta regla de gestión de stocks (Sterman, 2000, cap. 17): <i>Inicio de producción = Pedidos esperados + (Inventario deseado − Inventario) / AT + WSL × (Producción en proceso deseada − Producción en proceso) / AT</i>. La producción terminada sale cuatro semanas después.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Parámetros de la política</h3>
+      <label for="sl-at">Tiempo de ajuste del inventario, AT (semanas)</label><div class="slider"><input type="range" id="sl-at" min="1" max="12" step="0.5" value="4"><output id="o-at"></output></div>
+      <label for="sl-wsl" style="margin-top:10px">Peso dado a la producción en proceso, WSL (0 = la ignora, 1 = la considera completa)</label><div class="slider"><input type="range" id="sl-wsl" min="0" max="1" step="0.05" value="1"><output id="o-wsl"></output></div>
+      <label for="sl-teo" style="margin-top:10px">Tiempo para ajustar el pronóstico de pedidos (semanas)</label><div class="slider"><input type="range" id="sl-teo" min="1" max="8" step="0.5" value="1"><output id="o-teo"></output></div>
+      <label for="sl-step" style="margin-top:10px">Aumento de los pedidos en la semana 5 (%)</label><div class="slider"><input type="range" id="sl-step" min="-20" max="40" step="5" value="10"><output id="o-step"></output></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" id="btn-preset-good">Considera el proceso</button><button class="btn sec" id="btn-preset-bad">Ignora el proceso y ajusta rápido</button></div>
+      <div class="grid g3" id="sim-tiles" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h3>Producción y pedidos</h3>
+      <div class="legend"><span><i style="background:#1d1d1b"></i>Pedidos</span><span><i style="background:var(--s2)"></i>Producción terminada</span><span><i style="background:var(--s4)"></i>Inicio de producción</span></div>
+      <div class="chart-box"><canvas id="ch-s-prod"></canvas></div>
+      <h3 style="margin-top:14px">Inventario</h3>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Inventario</span><span><i style="background:#6b6b6b"></i>Deseado</span></div>
+      <div class="chart-box sm"><canvas id="ch-s-inv"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Preguntas para la discusión</h3>
+    <p class="note">1. ¿Con qué valores de WSL y AT aparece la oscilación? ¿Por qué ignorar la producción en proceso la genera?<br>2. ¿Qué pasa con el exceso de producción si el aumento de pedidos es del 20 % o del 40 %? ¿Cambia el área que debe reponerse?<br>3. Compare la trayectoria de su dibujo con la del simulador. ¿Qué supuesto implícito tenía su modelo mental?</p></div>
+</section>
+
+<!-- ================= PANEL ================= -->
+<section id="s-panel">
+  <h1>Panel de resultados del grupo</h1>
+  <p class="lead">Se actualiza en tiempo real cuando cada participante envía su respuesta. Las referencias corresponden a Booth Sweeney y Sterman (2000, tabla 5).</p>
+  <div class="row" style="margin:14px 0">
+    <div style="max-width:260px"><label for="f-grupo">Grupo</label><select id="f-grupo"><option value="*">Todos los grupos</option></select></div>
+    <div><span class="status" id="panel-status" style="display:inline-block;margin:0">Cargando…</span></div>
+  </div>
+  <div class="grid g4" id="kpis"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Cumplimiento de cada criterio: grupo vs. MIT</h3>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Este grupo</span><span><i style="background:#6b6b6b"></i>MIT (N = 225)</span></div>
+      <div class="chart-box"><canvas id="ch-p-crit"></canvas></div>
+      <p class="note">Los criterios 5 a 7 aplican solo a quienes dibujaron el inventario.</p></div>
+    <div class="card"><h3>Puntaje según versión y experiencia previa</h3>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Este grupo</span><span><i style="background:#6b6b6b"></i>MIT</span></div>
+      <div class="chart-box"><canvas id="ch-p-cond"></canvas></div>
+      <p class="note">«Con inventario»: tuvo que dibujar producción e inventario. «Sin inventario»: solo producción.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Trayectorias de producción dibujadas</h3>
+      <div class="legend"><span><i style="background:var(--s2)"></i>Un participante</span><span><i style="background:#1d1d1b"></i>Pedidos</span><span><i style="background:#6b6b6b"></i>Referencia</span></div>
+      <div class="chart-box"><canvas id="ch-p-prod"></canvas></div></div>
+    <div class="card"><h3>Error de conservación del material</h3>
+      <div class="chart-box"><canvas id="ch-p-cons"></canvas></div>
+      <p class="note">Exceso de producción menos faltante (semanas 5 a 19), en unidades. Cero significa que el inventario se repone exactamente. Valores negativos: el inventario nunca vuelve a 50.000.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="align-items:center;margin-bottom:10px"><div><h3 style="margin:0">Detalle por participante</h3></div><div style="flex:0"><button class="btn sec" id="btn-csv">Copiar tabla (CSV)</button></div></div>
+    <div class="tablewrap"><table id="tbl"><thead><tr><th>Participante</th><th>Grupo</th><th>Versión</th><th>Beer Game</th><th>Puntaje</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th><th>C7</th><th>Retraso</th><th>Pico</th><th>Error conserv.</th><th>Oscila</th></tr></thead><tbody></tbody></table></div>
+    <div class="status hidden" id="csv-status"></div>
+    <textarea id="csv-out" class="hidden" readonly style="margin-top:8px"></textarea>
+  </div>
+  <div class="card hidden" id="import-card" style="margin-top:16px">
+    <h3>Importar códigos de resultado (docente)</h3>
+    <p class="note">Si un estudiante no pudo guardar en línea, la aplicación le entrega un código. Pegue aquí uno o varios códigos, uno por línea.</p>
+    <textarea id="import-txt" placeholder="MC1:…"></textarea>
+    <div class="row" style="margin-top:8px"><div style="flex:0"><button class="btn" id="btn-import">Importar</button></div></div>
+    <div class="status hidden" id="import-status"></div>
+  </div>
+</section>
+
+<div id="offline-box" class="card hidden">
+  <h3>Su código de resultados</h3>
+  <p class="note">Si su respuesta no se envió automáticamente, copie este código y entrégueselo al docente para que lo importe al panel.</p>
+  <code class="code" id="offline-code"></code>
+  <div class="copyrow" style="margin-top:8px"><button class="btn sec" id="btn-copycode">Copiar código</button><span class="note" id="copy-msg"></span></div>
+</div>
+</main>
+<script>
+// ========================= CONFIGURACIÓN =========================
+// Pegue entre las comillas la URL de su aplicación web de Google Apps Script (termina en /exec).
+// Si la deja vacía, la aplicación funciona en modo local: cada estudiante obtiene un código
+// de resultados y el docente lo importa en el panel abriendo la página con ?docente al final de la dirección.
+const CONFIG = {
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbzGbVo5R8I23AC5ukTyTVut97YS43y9W3-qjVECtif20xFXQzhU_5vBku4p2dyrWC2X/exec',
+  APP: 'mc',          // no cambiar: identifica la aplicación en la hoja de resultados
+  CODE: 'MC1',
+  POLL_MS: 10000       // cada cuánto se actualiza el panel (milisegundos)
+};
+// ================================================================
+</script>
+<script>
+// ===== Caso de manufactura (Booth Sweeney y Sterman, 2000): modelo, respuesta de referencia y calificación =====
+const MC = {
+  T: 20,               // semanas 0..20
+  STEP: 5,             // semana del aumento de pedidos
+  O0: 10000, O1: 11000,
+  INV0: 50000,
+  LAG: 4,
+  P_MIN: 8000, P_MAX: 14000,
+  I_MIN: 40000, I_MAX: 60000,
+  TOL_P: 300,          // tolerancia para "igual a" en producción (unidades/semana)
+  // Resultados de referencia (Booth Sweeney y Sterman, 2000, tabla 5; N = 225, MIT Sloan)
+  REF: {
+    crit: [0.53, 0.44, 0.44, 0.11, 0.68, 0.56, 0.10],
+    critNoI: [0.72, 0.59, 0.63, 0.12, null, null, null],
+    critI: [0.33, 0.29, 0.23, 0.10, 0.68, 0.56, 0.10],
+    mean: 0.41, meanNoI: 0.50, meanI: 0.32, meanBG: 0.46, meanNoBG: 0.33, osc: 0.40
+  },
+  CRIT: [
+    'La producción parte en equilibrio con los pedidos (10.000)',
+    'La producción se mantiene constante antes de la semana 5 y responde con un retraso promedio de cuatro semanas',
+    'La producción supera a los pedidos para reponer el inventario y luego vuelve a 11.000 o fluctúa alrededor de ese valor',
+    'Conservación del material: el área del exceso de producción es igual al área del faltante',
+    'El inventario disminuye al inicio',
+    'El inventario se recupera después de la caída',
+    'El inventario es coherente con las trayectorias de producción y pedidos'
+  ],
+  orders(t) { return t < this.STEP ? this.O0 : this.O1; }
+};
+const mcWeeks = Array.from({ length: MC.T + 1 }, (_, i) => i);
+const mcOrders = mcWeeks.map(t => MC.orders(t));
+
+// Inventario implícito: I(t+1) = I(t) + P(t) - O(t)
+function mcImpliedInv(prod, inv0 = MC.INV0) {
+  const inv = [inv0];
+  for (let t = 0; t < MC.T; t++) inv.push(inv[t] + prod[t] - mcOrders[t]);
+  return inv;
+}
+// Respuesta de referencia (figura 6 del artículo): 12.000 durante cuatro semanas desde la semana 9
+const mcModelProd = mcWeeks.map(t => t < 9 ? 10000 : t < 13 ? 12000 : 11000);
+const mcModelInv = mcImpliedInv(mcModelProd);
+
+function mcMean(a) { return a.reduce((s, x) => s + x, 0) / a.length; }
+
+// Calificación automática con los siete criterios (operacionalizados para trazos digitales)
+function mcScore(prod, inv, withInv) {
+  const P = prod, O = mcOrders, tol = MC.TOL_P;
+  const c = [];
+  // 1. Equilibrio inicial
+  c.push(Math.abs(P[0] - MC.O0) <= tol);
+  // 2. Constante antes de la semana 5 y retraso de ~4 semanas (la producción alcanza 10.500 entre las semanas 7 y 11)
+  const constBefore = P.slice(0, MC.STEP).every(v => Math.abs(v - MC.O0) <= tol);
+  let half = null; for (let t = MC.STEP; t <= MC.T; t++) if (P[t] >= 10500) { half = t; break; }
+  const lag = half == null ? null : half - MC.STEP;
+  c.push(constBefore && half != null && half >= 7 && half <= 11);
+  // 3. Sobrepaso y regreso
+  const peak = Math.max(...P.slice(MC.STEP));
+  const tail = mcMean(P.slice(17, 21));
+  c.push(peak >= MC.O1 + tol && Math.abs(tail - MC.O1) <= 600);
+  // 4. Conservación del material (semanas 5 a 19)
+  let short = 0, over = 0;
+  for (let t = MC.STEP; t < MC.T; t++) { const d = P[t] - O[t]; if (d < 0) short -= d; else over += d; }
+  c.push(short >= 2000 && Math.abs(over - short) <= 1000);
+  // Oscilación: la producción cruza la banda de 11.000 ± 300 al menos dos veces después de la semana 9
+  let signs = [], osc = false;
+  for (let t = 9; t <= MC.T; t++) { const d = P[t] - MC.O1; if (Math.abs(d) > tol) signs.push(Math.sign(d)); }
+  let changes = 0; for (let k = 1; k < signs.length; k++) if (signs[k] !== signs[k - 1]) changes++;
+  osc = changes >= 2;
+  const impl = mcImpliedInv(P, inv ? inv[0] : MC.INV0);
+  let rmse = null;
+  if (withInv) {
+    const I = inv;
+    // 5. Disminución inicial
+    const minI = Math.min(...I.slice(MC.STEP, 13));
+    const minW = I.indexOf(minI, MC.STEP);
+    c.push(minI <= I[0] - 1000 && Math.max(...I.slice(0, minW + 1)) <= I[0] + 700);
+    // 6. Recuperación
+    const drop = I[0] - minI;
+    const after = Math.max(...I.slice(minW));
+    c.push(drop >= 1000 && after - minI >= 0.5 * drop);
+    // 7. Coherencia entre inventario dibujado y el implícito en la producción dibujada
+    rmse = Math.sqrt(mcMean(I.map((v, t) => (v - impl[t]) ** 2)));
+    c.push(rmse <= 1500);
+  }
+  const score = mcMean(c.map(x => x ? 1 : 0));
+  return { crit: c, score, lag, peak, tail, short, over, consErr: over - short, osc, rmse, impl };
+}
+
+// ===== Simulador de gestión de inventario con línea de producción en proceso (cap. 17, estructura de gestión de stocks) =====
+// AT: tiempo de ajuste del inventario; WSL: peso de la producción en proceso; TEO: suavización de pedidos; step: tamaño del aumento
+function mcSimulate({ AT = 4, WSL = 1, TEO = 1, step = 0.10, weeks = 40, lag = 4 } = {}) {
+  const O = t => t < MC.STEP ? MC.O0 : MC.O0 * (1 + step);
+  let inv = MC.INV0, EO = MC.O0;
+  const pipe = Array(lag).fill(MC.O0);
+  const out = { t: [], orders: [], prod: [], inv: [], starts: [], wip: [] };
+  for (let t = 0; t <= weeks; t++) {
+    const o = O(t);
+    const comp = pipe.shift();
+    out.t.push(t); out.orders.push(o); out.prod.push(comp); out.inv.push(inv);
+    inv = inv + comp - o;
+    EO += (o - EO) / TEO;
+    const wip = pipe.reduce((s, x) => s + x, 0);
+    const wipStar = EO * (lag - 1);
+    const s = Math.max(0, EO + (MC.INV0 - inv) / AT + WSL * (wipStar - wip) / AT);
+    pipe.push(s);
+    out.starts.push(s); out.wip.push(wip);
+  }
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { MC, mcOrders, mcImpliedInv, mcModelProd, mcModelInv, mcScore, mcSimulate };
+
+// ===================== Utilidades =====================
+const $ = id => document.getElementById(id);
+const nf = (v, d = 0) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = v => v == null || !isFinite(v) ? '—' : nf(v * 100) + ' %';
+const C = { s1: '#257de0', s2: '#f47230', s3: '#00b894', s4: '#f2a600', ref: '#6b6b6b', ink: '#1d1d1b' };
+const num = v => { const n = Number(v); return isFinite(n) ? n : null; };
+const str = (v, n = 40) => (typeof v === 'string' ? v : '').slice(0, n);
+if (typeof Chart === 'undefined') {
+  window.Chart = function () { this.data = { datasets: [] }; };
+  Chart.prototype.destroy = function () { }; Chart.prototype.update = function () { };
+  Chart.defaults = { font: {}, plugins: { legend: {} } };
+}
+Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#5f5d57';
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.animation = false;
+const gridColor = '#ece9e1';
+function axes(xTitle, yTitle, extra = {}) {
+  return {
+    x: Object.assign({ grid: { color: gridColor }, title: { display: !!xTitle, text: xTitle } }, extra.x || {}),
+    y: Object.assign({ grid: { color: gridColor }, title: { display: !!yTitle, text: yTitle }, ticks: { callback: v => nf(v) } }, extra.y || {})
+  };
+}
+const charts = {};
+function mkChart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); return charts[id]; }
+function line(data, color, o = {}) { return Object.assign({ data, borderColor: color, borderWidth: 2, pointRadius: 0, tension: 0 }, o); }
+function tile(k, v, r) {
+  const d = document.createElement('div'); d.className = 'tile';
+  const a = document.createElement('div'); a.className = 'k'; a.textContent = k;
+  const b = document.createElement('div'); b.className = 'v'; b.textContent = v;
+  d.append(a, b); if (r) { const c = document.createElement('div'); c.className = 'r'; c.textContent = r; d.append(c); }
+  return d;
+}
+
+// ===================== Estado local =====================
+let me = { alias: '', grupo: '', bg: null, cond: null, resp: null };
+try { const s = localStorage.getItem('sd-mc-me'); if (s) me = Object.assign(me, JSON.parse(s)); } catch (e) { }
+if (me.cond !== 'I' && me.cond !== 'NI') me.cond = Math.random() < 0.5 ? 'I' : 'NI'; // asignación aleatoria a la versión, como en el estudio
+function persistLocal() { try { localStorage.setItem('sd-mc-me', JSON.stringify(me)); } catch (e) { } }
+persistLocal();
+
+// ===================== Navegación =====================
+const SECTIONS = ['inicio', 'caso', 'retro', 'simulador', 'panel'];
+function route() {
+  let h = (location.hash || '#inicio').slice(1); if (!SECTIONS.includes(h)) h = 'inicio';
+  if (h === 'caso' && !me.alias) { h = 'inicio'; setConn('Antes de comenzar, escriba su seudónimo o código, el código de grupo y si ha jugado el Beer Game.', 'err'); }
+  SECTIONS.forEach(s => $('s-' + s).classList.toggle('on', s === h));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.s === h));
+  if (h === 'panel') renderPanel();
+  if (h === 'retro') renderRetro();
+  if (h === 'simulador') runSim();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+// ===================== Componente de dibujo =====================
+function makeDraw(host, o) {
+  const W = 640, H = 300, L = 62, R = 14, T = 12, B = 36, pw = W - L - R, ph = H - T - B;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const el = (n, a, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+  const X = t => L + t / MC.T * pw, Y = v => T + (o.max - v) / (o.max - o.min) * ph;
+  const ax = el('g', { class: 'axis' });
+  for (let v = o.min; v <= o.max + 1e-9; v += o.tick) {
+    el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: 'gridl' }, ax);
+    const t = el('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, ax); t.textContent = nf(v);
+  }
+  for (let w = 0; w <= MC.T; w += 2) { const t = el('text', { x: X(w), y: H - 16, 'text-anchor': 'middle' }, ax); t.textContent = w; el('line', { x1: X(w), x2: X(w), y1: T, y2: T + ph, class: 'gridl' }, ax); }
+  const xl = el('text', { x: L + pw / 2, y: H - 2, 'text-anchor': 'middle' }, ax); xl.textContent = 'Semana';
+  if (o.given) el('polyline', { points: o.given.map((v, t) => t === 0 ? `${X(t)},${Y(v)}` : `${X(t)},${Y(o.given[t - 1])} ${X(t)},${Y(v)}`).join(' '), fill: 'none', stroke: C.ink, 'stroke-width': 2 });
+  if (o.refLine != null) el('line', { x1: L, x2: W - R, y1: Y(o.refLine), y2: Y(o.refLine), stroke: C.ref, 'stroke-width': 1.5, 'stroke-dasharray': '6 5' });
+  const path = el('polyline', { fill: 'none', stroke: o.color, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+  const dots = el('g', {});
+  el('rect', { x: L, y: T, width: pw, height: ph, fill: 'transparent' });
+  host.textContent = ''; host.append(svg);
+  let vals = Array(MC.T + 1).fill(null), drawing = false, lastT = null, locked = false;
+  function render() {
+    path.setAttribute('points', vals.map((v, t) => v == null ? null : `${X(t)},${Y(v)}`).filter(Boolean).join(' '));
+    dots.textContent = ''; vals.forEach((v, t) => { if (v != null) el('circle', { cx: X(t), cy: Y(v), r: 3.2, fill: o.color }, dots); });
+    if (o.onChange) o.onChange(vals);
+  }
+  function pt(e) {
+    const r = svg.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    const t = Math.max(0, Math.min(MC.T, Math.round((x - L) / pw * MC.T)));
+    let v = o.max - (y - T) / ph * (o.max - o.min);
+    v = Math.max(o.min, Math.min(o.max, Math.round(v / o.snap) * o.snap));
+    return { t, v };
+  }
+  function handle(e) {
+    const { t, v } = pt(e);
+    if (lastT != null && Math.abs(t - lastT) > 1) {
+      const a = Math.min(t, lastT), b = Math.max(t, lastT), va = t < lastT ? v : vals[lastT], vb = t < lastT ? vals[lastT] : v;
+      for (let k = a + 1; k < b; k++) vals[k] = Math.round((va + (vb - va) * (k - a) / (b - a)) / o.snap) * o.snap;
+    }
+    vals[t] = v; lastT = t; render();
+  }
+  svg.addEventListener('pointerdown', e => { if (locked) return; drawing = true; lastT = null; svg.setPointerCapture(e.pointerId); handle(e); e.preventDefault(); });
+  svg.addEventListener('pointermove', e => { if (drawing && !locked) handle(e); });
+  const end = () => { drawing = false; lastT = null; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  render();
+  return {
+    get values() { return vals.slice(); },
+    set(v) { vals = v.slice(); render(); },
+    clear() { vals = Array(MC.T + 1).fill(null); render(); },
+    lock() { locked = true; host.classList.add('locked'); },
+    missing() { return vals.map((v, t) => v == null ? t : null).filter(t => t != null); }
+  };
+}
+function missMsg(id, arr) { $(id).textContent = arr.length ? 'Faltan ' + arr.length + ' semana(s): ' + (arr.length > 8 ? arr.slice(0, 8).join(', ') + '…' : arr.join(', ')) : 'Trazo completo.'; }
+const dProd = makeDraw($('dw-prod'), { min: MC.P_MIN, max: MC.P_MAX, tick: 1000, snap: 50, color: C.s2, given: mcOrders, onChange: v => missMsg('miss-prod', v.map((x, t) => x == null ? t : null).filter(t => t != null)) });
+const dInv = makeDraw($('dw-inv'), { min: MC.I_MIN, max: MC.I_MAX, tick: 2000, snap: 100, color: C.s1, refLine: MC.INV0, onChange: v => missMsg('miss-inv', v.map((x, t) => x == null ? t : null).filter(t => t != null)) });
+$('clr-prod').onclick = () => dProd.clear(); $('clr-inv').onclick = () => dInv.clear();
+
+function setupCase() {
+  const withInv = me.cond === 'I';
+  $('card-inv').classList.toggle('hidden', !withInv);
+  $('task-q').textContent = withInv ? 'Dibuje la trayectoria probable de la producción y del inventario en las gráficas de abajo.' : 'Dibuje la trayectoria probable de la producción en la gráfica de abajo.';
+  if (me.resp) {
+    dProd.set(me.resp.prod); if (me.resp.inv) dInv.set(me.resp.inv);
+    dProd.lock(); dInv.lock();
+    ['clr-prod', 'clr-inv', 'btn-submit'].forEach(id => $(id).classList.add('hidden'));
+    $('submit-msg').textContent = 'Respuesta enviada. Puede ver la retroalimentación en la pestaña 2.';
+  }
+  $('ok-caso').classList.toggle('hidden', !me.resp);
+}
+
+$('btn-submit').onclick = () => {
+  const withInv = me.cond === 'I';
+  const mp = dProd.missing(), mi = withInv ? dInv.missing() : [];
+  if (mp.length || mi.length) { $('submit-msg').textContent = 'Complete todas las semanas (0 a 20) de ' + (mp.length && mi.length ? 'ambas gráficas' : mp.length ? 'la producción' : 'el inventario') + ' antes de enviar.'; return; }
+  const prod = dProd.values, inv = withInv ? dInv.values : null;
+  const r = mcScore(prod, inv, withInv);
+  me.resp = { prod, inv, crit: r.crit, score: r.score, lag: r.lag, peak: r.peak, consErr: r.consErr, osc: r.osc, rmse: r.rmse, ts: new Date().toISOString() };
+  save(); setupCase(); location.hash = '#retro';
+};
+
+// ===================== Almacenamiento (versión independiente: hoja de Google o modo local) =====================
+let rows = [], dbReady = false, writable = true, writing = Promise.resolve();
+const owner = /docente/i.test(location.search) || /docente/i.test(location.hash);
+let clientId = null;
+try { clientId = localStorage.getItem('sd-' + CONFIG.APP + '-id'); } catch (e) { }
+if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem('sd-' + CONFIG.APP + '-id', clientId); } catch (e) { } }
+function setConn(msg, cls) { const el = $('conn-status'); el.textContent = msg; el.className = 'status ' + (cls || ''); }
+function resultCode() { return CONFIG.CODE + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(payload())))); }
+function showOffline() { if (!HAS_RESULTS()) return; $('offline-box').classList.remove('hidden'); $('offline-code').textContent = resultCode(); }
+function localImports() { try { return JSON.parse(localStorage.getItem('sd-' + CONFIG.APP + '-imp') || '{}'); } catch (e) { return {}; } }
+function saveLocalImports(o) { try { localStorage.setItem('sd-' + CONFIG.APP + '-imp', JSON.stringify(o)); } catch (e) { } }
+async function remotePost(id, data) {
+  // Sin encabezado Content-Type: el navegador envía text/plain y Google Apps Script lo acepta sin bloqueo CORS
+  const r = await fetch(CONFIG.ENDPOINT, { method: 'POST', body: JSON.stringify({ app: CONFIG.APP, id, data }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
+}
+async function remoteGet() {
+  const r = await fetch(CONFIG.ENDPOINT + '?app=' + encodeURIComponent(CONFIG.APP) + '&t=' + Date.now());
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
+  return Array.isArray(j.rows) ? j.rows : [];
+}
+let lastRemote = [];
+function mergeRows() {
+  const map = new Map();
+  lastRemote.forEach(x => { if (x && typeof x.id === 'string') map.set(x.id, x.data); });
+  Object.entries(localImports()).forEach(([id, d]) => { if (!map.has(id)) map.set(id, d); });
+  if (!CONFIG.ENDPOINT && HAS_RESULTS() && !owner) map.set('local', payload());
+  rows = [...map].map(([id, d]) => cleanRow(id, d));
+  dbReady = true;
+  updateGroupFilter();
+  if ($('s-panel').classList.contains('on')) renderPanel();
+}
+async function refreshNow() {
+  if (!CONFIG.ENDPOINT) { mergeRows(); $('panel-status').textContent = 'Modo local · ' + rows.length + ' participante(s) en este navegador'; return; }
+  try {
+    lastRemote = await remoteGet(); mergeRows();
+    $('panel-status').textContent = 'En vivo (cada ' + Math.round(CONFIG.POLL_MS / 1000) + ' s) · ' + rows.length + ' participante(s) · actualizado ' + new Date().toLocaleTimeString('es-CO');
+  } catch (e) { $('panel-status').textContent = 'No se pudo leer la hoja de resultados; se reintentará.'; mergeRows(); }
+}
+function save() {
+  persistLocal(); if (typeof refreshChecks === 'function') refreshChecks();
+  if (!CONFIG.ENDPOINT) { showOffline(); mergeRows(); return; }
+  writing = writing.then(() => remotePost(clientId, payload()))
+    .then(() => { setConn('Resultados enviados al panel del grupo.', 'ok'); $('offline-box').classList.add('hidden'); refreshNow(); })
+    .catch(() => { setConn('No se pudieron enviar los resultados (¿sin internet?). Se genera un código para entregar al docente.', 'err'); showOffline(); });
+}
+async function initDb() {
+  if (owner) $('import-card').classList.remove('hidden');
+  if (!CONFIG.ENDPOINT) {
+    setConn('Modo local: los resultados quedan en este navegador. Al terminar, copie su código de resultados y envíeselo al docente.', '');
+    showOffline(); refreshNow(); return;
+  }
+  setConn('Conectado. Sus resultados se enviarán automáticamente al panel del grupo.', 'ok');
+  await refreshNow();
+  setInterval(refreshNow, CONFIG.POLL_MS);
+  if (HAS_RESULTS()) save();
+}
+function payload() { return { alias: str(me.alias), grupo: str(me.grupo, 30), bg: me.bg, cond: me.cond, resp: me.resp, updatedAt: new Date().toISOString(), v: 1 }; }
+function HAS_RESULTS() { return !!me.resp; }
+function VALID(r) { return !!r.resp; }
+// Los datos compartidos no son confiables: se recalifican a partir de los trazos
+function cleanArr(a, lo, hi) { if (!Array.isArray(a) || a.length !== MC.T + 1) return null; const r = a.map(num); return r.every(v => v != null && v >= lo && v <= hi) ? r : null; }
+function cleanRow(id, d) {
+  d = d || {};
+  const cond = d.cond === 'I' ? 'I' : d.cond === 'NI' ? 'NI' : null;
+  let resp = null;
+  if (d.resp && typeof d.resp === 'object') {
+    const prod = cleanArr(d.resp.prod, MC.P_MIN, MC.P_MAX), inv = cond === 'I' ? cleanArr(d.resp.inv, MC.I_MIN, MC.I_MAX) : null;
+    if (prod && (cond !== 'I' || inv)) { const r = mcScore(prod, inv, cond === 'I'); resp = Object.assign({ prod, inv }, r); }
+  }
+  return { id, alias: str(d.alias) || 'Sin nombre', grupo: str(d.grupo, 30) || 'Sin grupo', bg: d.bg === 'si' ? 'si' : d.bg === 'no' ? 'no' : null, cond, resp };
+}
+
+// ===================== Identificación =====================
+$('alias').value = me.alias; $('grupo').value = me.grupo;
+document.querySelectorAll('input[name=bg]').forEach(r => { r.checked = r.value === me.bg; });
+$('btn-save-id').onclick = () => {
+  me.alias = $('alias').value.trim(); me.grupo = $('grupo').value.trim().toUpperCase(); $('grupo').value = me.grupo;
+  const bg = document.querySelector('input[name=bg]:checked'); me.bg = bg ? bg.value : null;
+  if (!me.alias || !me.bg) { setConn('Escriba su seudónimo o código e indique si ha jugado el Beer Game.', 'err'); return; }
+  persistLocal(); if (me.resp) save(); location.hash = '#caso';
+};
+
+// ===================== Retroalimentación =====================
+function renderRetro() {
+  const has = !!me.resp; $('retro-empty').classList.toggle('hidden', has); $('retro-body').classList.toggle('hidden', !has);
+  if (!has) return;
+  const withInv = me.cond === 'I';
+  const r = mcScore(me.resp.prod, me.resp.inv, withInv);
+  const refMean = withInv ? MC.REF.meanI : MC.REF.meanNoI;
+  const tl = $('retro-tiles'); tl.textContent = '';
+  tl.append(
+    tile('Su puntaje', pct(r.score), 'MIT, misma versión: ' + pct(refMean) + ' · promedio general 41 %'),
+    tile('Retraso de su respuesta', r.lag == null ? 'No responde' : r.lag + ' semanas', 'Retraso del sistema: 4 semanas'),
+    tile('Producción máxima', nf(r.peak) + ' u/sem', 'Pedidos: 11.000 u/sem'),
+    tile('Error de conservación', (r.consErr > 0 ? '+' : '') + nf(r.consErr) + ' u', 'Exceso menos faltante; lo correcto es 0'));
+  const impl = r.impl;
+  mkChart('ch-r-prod', { type: 'line', data: { labels: mcWeeks, datasets: [line(mcOrders, C.ink, { stepped: 'before', borderWidth: 1.5 }), line(me.resp.prod, C.s2, { borderWidth: 2.5 }), line(mcModelProd, C.ref, { borderDash: [6, 5], stepped: 'before' })] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Unidades/semana', { y: { min: MC.P_MIN, max: MC.P_MAX } }) } });
+  const sets = [line(Array(MC.T + 1).fill(MC.INV0), C.ref, { borderDash: [2, 4], borderWidth: 1.2 }), line(mcModelInv, C.ref, { borderDash: [6, 5] }), line(impl, C.s2, { borderWidth: 2.5 })];
+  const lg = [['Deseado', C.ref], ['Referencia', C.ref], ['Implícito en su producción', C.s2]];
+  if (withInv) { sets.push(line(me.resp.inv, C.s1, { borderWidth: 2.5 })); lg.push(['Su trazo del inventario', C.s1]); }
+  const allv = impl.concat(withInv ? me.resp.inv : []).concat(mcModelInv);
+  mkChart('ch-r-inv', { type: 'line', data: { labels: mcWeeks, datasets: sets }, options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Unidades', { y: { suggestedMin: Math.min(40000, ...allv), suggestedMax: Math.max(55000, ...allv) } }) } });
+  const lgel = $('lg-r-inv'); lgel.textContent = '';
+  lg.forEach(([n, c], k) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; if (k < 2) i.style.opacity = k === 0 ? .4 : .8; s.append(i, document.createTextNode(n)); lgel.append(s); });
+  const cl = $('crit-list'); cl.textContent = '';
+  const refs = withInv ? MC.REF.critI : MC.REF.critNoI;
+  MC.CRIT.forEach((txt, k) => {
+    if (!withInv && k >= 4) return;
+    const d = document.createElement('div'); d.className = 'crit';
+    const ic = document.createElement('span'); ic.className = 'ic ' + (r.crit[k] ? 'y' : 'n'); ic.textContent = r.crit[k] ? '✓' : '✗';
+    const tx = document.createElement('span'); tx.textContent = (k + 1) + '. ' + txt;
+    const rf = document.createElement('span'); rf.className = 'rf'; rf.textContent = '(MIT: ' + pct(refs[k]) + ')';
+    d.append(ic, tx, rf); cl.append(d);
+  });
+  const ms = [];
+  if (r.consErr < -1000) ms.push('Su producción no repone todo el inventario perdido: según su trazo, el inventario termina en ' + nf(impl[MC.T]) + ' unidades, no en 50.000.');
+  else if (r.consErr > 1000) ms.push('Su producción repone más de lo perdido: según su trazo, el inventario termina en ' + nf(impl[MC.T]) + ' unidades, por encima del nivel deseado.');
+  else ms.push('Su trazo conserva el material: el exceso de producción compensa el faltante.');
+  if (r.osc) ms.push('Su producción oscila. El 40 % de los estudiantes del MIT dibujó oscilaciones, aunque el escenario no las exige: un sistema que considera la producción en proceso puede ajustarse sin oscilar.');
+  if (withInv && r.rmse != null && r.rmse > 1500) ms.push('El inventario que dibujó no coincide con el que se deduce de su producción (diferencia promedio de ' + nf(r.rmse) + ' unidades). Solo el 10 % de los estudiantes del MIT logró esa coherencia.');
+  $('retro-own').textContent = ms.join(' ');
+}
+
+// ===================== Simulador =====================
+const SL = { at: ['sl-at', 'o-at', v => v + ' sem'], wsl: ['sl-wsl', 'o-wsl', v => nf(v, 2)], teo: ['sl-teo', 'o-teo', v => v + ' sem'], step: ['sl-step', 'o-step', v => (v > 0 ? '+' : '') + v + ' %'] };
+Object.values(SL).forEach(([i]) => $(i).addEventListener('input', runSim));
+function preset(at, wsl, teo) { $('sl-at').value = at; $('sl-wsl').value = wsl; $('sl-teo').value = teo; runSim(); }
+$('btn-preset-good').onclick = () => preset(4, 1, 1);
+$('btn-preset-bad').onclick = () => preset(2, 0, 1);
+function runSim() {
+  const v = k => parseFloat($(SL[k][0]).value);
+  Object.entries(SL).forEach(([k, [i, o, f]]) => { $(o).textContent = f(v(k)); });
+  const s = mcSimulate({ AT: v('at'), WSL: v('wsl'), TEO: v('teo'), step: v('step') / 100, weeks: 40 });
+  const st = s.t;
+  mkChart('ch-s-prod', { type: 'line', data: { labels: st, datasets: [line(s.orders, C.ink, { stepped: 'before', borderWidth: 1.5 }), line(s.prod, C.s2, { borderWidth: 2.5 }), line(s.starts, C.s4, { borderWidth: 1.5, borderDash: [4, 3] })] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Unidades/semana', { y: { beginAtZero: false } }) } });
+  mkChart('ch-s-inv', { type: 'line', data: { labels: st, datasets: [line(s.inv, C.s1, { borderWidth: 2.5 }), line(st.map(() => MC.INV0), C.ref, { borderDash: [6, 5], borderWidth: 1.5 })] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Unidades') } });
+  const newO = MC.O0 * (1 + v('step') / 100);
+  let changes = 0, prev = 0; s.prod.forEach((p, k) => { if (k < 9) return; const d = p - newO; if (Math.abs(d) > 0.02 * MC.O0) { const sg = Math.sign(d); if (prev && sg !== prev) changes++; prev = sg; } });
+  const tl = $('sim-tiles'); tl.textContent = '';
+  tl.append(tile('Producción máxima', nf(Math.max(...s.prod))), tile('Inventario mínimo / máximo', nf(Math.min(...s.inv) / 1000, 1) + ' / ' + nf(Math.max(...s.inv) / 1000, 1) + ' mil'), tile('¿Oscila?', changes >= 2 ? 'Sí' : 'No', changes + ' cruce(s) del nuevo nivel'));
+}
+
+// ===================== Panel del grupo =====================
+function updateGroupFilter() {
+  const sel = $('f-grupo'), cur = sel.value, gs = [...new Set(rows.map(r => r.grupo))].sort();
+  sel.textContent = ''; const o = document.createElement('option'); o.value = '*'; o.textContent = 'Todos los grupos'; sel.append(o);
+  gs.forEach(g => { const op = document.createElement('option'); op.value = g; op.textContent = g; sel.append(op); });
+  sel.value = gs.includes(cur) ? cur : '*';
+}
+$('f-grupo').onchange = renderPanel;
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+function panelRows() {
+  let rs = dbReady ? rows.slice() : (me.resp ? [cleanRow('local', payload())] : []);
+  const g = $('f-grupo').value; if (g && g !== '*') rs = rs.filter(r => r.grupo === g);
+  return rs.filter(r => r.resp);
+}
+function renderPanel() {
+  const rs = panelRows(), I = rs.filter(r => r.cond === 'I'), NI = rs.filter(r => r.cond === 'NI');
+  const sc = a => mean(a.map(r => r.resp.score));
+  const cr = (a, k) => a.length ? mean(a.map(r => r.resp.crit[k] ? 1 : 0)) : null;
+  const k = $('kpis'); k.textContent = '';
+  k.append(
+    tile('Participantes', nf(rs.length), I.length + ' con inventario · ' + NI.length + ' sin inventario'),
+    tile('Puntaje promedio', pct(sc(rs)), 'MIT: 41 %'),
+    tile('Puntaje con inventario', pct(sc(I)), 'MIT: 32 %'),
+    tile('Puntaje sin inventario', pct(sc(NI)), 'MIT: 50 %'),
+    tile('Producción supera a los pedidos', pct(cr(rs, 2)), 'MIT: 44 %'),
+    tile('Conservan el material', pct(cr(rs, 3)), 'MIT: 11 %'),
+    tile('Dibujan oscilación', pct(rs.length ? mean(rs.map(r => r.resp.osc ? 1 : 0)) : null), 'MIT: 40 %'));
+  const g = [0, 1, 2, 3].map(j => cr(rs, j)).concat([4, 5, 6].map(j => cr(I, j)));
+  mkChart('ch-p-crit', { type: 'bar', data: { labels: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'], datasets: [
+    { data: g.map(v => v == null ? null : v * 100), backgroundColor: C.s1, borderRadius: 4, maxBarThickness: 26 },
+    { data: MC.REF.crit.map(v => v * 100), backgroundColor: C.ref, borderRadius: 4, maxBarThickness: 26 }] },
+    options: { maintainAspectRatio: false, scales: axes('', '% que cumple', { y: { min: 0, max: 100, ticks: { callback: v => v + ' %' } }, x: { grid: { display: false } } }),
+      plugins: { tooltip: { callbacks: { title: c => MC.CRIT[c[0].dataIndex], label: c => (c.datasetIndex ? 'MIT: ' : 'Grupo: ') + (c.raw == null ? 'sin datos' : nf(c.raw) + ' %') } } } } });
+  const BGy = rs.filter(r => r.bg === 'si'), BGn = rs.filter(r => r.bg === 'no');
+  mkChart('ch-p-cond', { type: 'bar', data: { labels: ['Sin inventario', 'Con inventario', 'Jugó Beer Game', 'No lo jugó'], datasets: [
+    { data: [sc(NI), sc(I), sc(BGy), sc(BGn)].map(v => v == null ? null : v * 100), backgroundColor: C.s1, borderRadius: 4, maxBarThickness: 32 },
+    { data: [MC.REF.meanNoI, MC.REF.meanI, MC.REF.meanBG, MC.REF.meanNoBG].map(v => v * 100), backgroundColor: C.ref, borderRadius: 4, maxBarThickness: 32 }] },
+    options: { maintainAspectRatio: false, scales: axes('', 'Puntaje promedio', { y: { min: 0, max: 100, ticks: { callback: v => v + ' %' } }, x: { grid: { display: false } } }),
+      plugins: { tooltip: { callbacks: { label: c => (c.datasetIndex ? 'MIT: ' : 'Grupo: ') + (c.raw == null ? 'sin datos' : nf(c.raw) + ' %') } } } } });
+  const ps = rs.slice(0, 200).map(r => line(r.resp.prod, 'rgba(244,114,48,.35)', { borderWidth: 1.4, label: r.alias }));
+  ps.push(line(mcOrders, C.ink, { stepped: 'before', label: 'Pedidos' }), line(mcModelProd, C.ref, { borderDash: [6, 5], stepped: 'before', label: 'Referencia' }));
+  mkChart('ch-p-prod', { type: 'line', data: { labels: mcWeeks, datasets: ps }, options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false }, scales: axes('Semana', 'Unidades/semana', { y: { min: MC.P_MIN, max: MC.P_MAX } }),
+    plugins: { tooltip: { callbacks: { label: c => (c.dataset.label || '') + ': ' + nf(c.raw) } } } } });
+  const bins = []; for (let b = -8; b <= 8; b++) bins.push(b);
+  const cnt = bins.map(() => 0);
+  rs.forEach(r => { let b = Math.round(r.resp.consErr / 1000); b = Math.max(-8, Math.min(8, b)); cnt[b + 8]++; });
+  mkChart('ch-p-cons', { type: 'bar', data: { labels: bins.map(b => (b === -8 ? '≤ ' : b === 8 ? '≥ ' : '') + nf(b * 1000)), datasets: [{ data: cnt, backgroundColor: bins.map(b => b === 0 ? C.s3 : C.s1), borderRadius: 4 }] },
+    options: { maintainAspectRatio: false, scales: axes('Exceso − faltante (unidades; la barra verde es la respuesta correcta)', 'Participantes', { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }) } });
+  const tb = document.querySelector('#tbl tbody'); tb.textContent = '';
+  rs.slice().sort((a, b) => a.alias.localeCompare(b.alias)).forEach(r => {
+    const tr = document.createElement('tr'), x = r.resp;
+    [r.alias, r.grupo, r.cond === 'I' ? 'Con inventario' : 'Sin inventario', r.bg === 'si' ? 'Sí' : r.bg === 'no' ? 'No' : '—', pct(x.score)]
+      .concat(x.crit.map(c => c ? '✓' : '✗')).concat(r.cond === 'I' ? [] : ['—', '—', '—'])
+      .concat([x.lag == null ? '—' : x.lag, nf(x.peak), nf(x.consErr), x.osc ? 'Sí' : 'No'])
+      .forEach(c => { const td = document.createElement('td'); td.textContent = c; tr.append(td); });
+    tb.append(tr);
+  });
+  if (!rs.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 16; td.className = 'note'; td.textContent = 'Aún no hay respuestas para este filtro.'; tr.append(td); tb.append(tr); }
+}
+function csvText() {
+  const q = v => { const s = v == null ? '' : String(v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const head = ['participante', 'grupo', 'version', 'beer_game', 'puntaje', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'retraso', 'pico_produccion', 'error_conservacion', 'oscila', 'rmse_inventario']
+    .concat(mcWeeks.map(t => 'prod_s' + t)).concat(mcWeeks.map(t => 'inv_s' + t));
+  const L = [head.join(',')];
+  panelRows().forEach(r => {
+    const x = r.resp, cr = [0, 1, 2, 3, 4, 5, 6].map(j => x.crit[j] == null ? '' : x.crit[j] ? 1 : 0);
+    L.push([r.alias, r.grupo, r.cond, r.bg, x.score.toFixed(3)].concat(cr).concat([x.lag, x.peak, x.consErr, x.osc ? 1 : 0, x.rmse == null ? '' : Math.round(x.rmse)])
+      .concat(x.prod).concat(mcWeeks.map(t => x.inv ? x.inv[t] : '')).map(q).join(','));
+  });
+  return L.join('\n');
+}
+$('btn-csv').onclick = async () => {
+  const txt = csvText(), st = $('csv-status'); st.classList.remove('hidden');
+  try { await navigator.clipboard.writeText(txt); st.className = 'status ok'; st.textContent = 'Tabla copiada. Péguela en Excel o en Hojas de cálculo.'; $('csv-out').classList.add('hidden'); }
+  catch (e) { st.className = 'status'; st.textContent = 'No se pudo copiar automáticamente: seleccione el texto de abajo y cópielo.'; $('csv-out').value = txt; $('csv-out').classList.remove('hidden'); $('csv-out').select(); }
+};
+$('btn-copycode').onclick = async () => { try { await navigator.clipboard.writeText($('offline-code').textContent); $('copy-msg').textContent = 'Código copiado.'; } catch (e) { $('copy-msg').textContent = 'Seleccione el código y cópielo manualmente.'; } };
+$('btn-import').onclick = async () => {
+  const st = $('import-status'); st.classList.remove('hidden');
+  const imp = localImports(); let ok = 0, bad = 0;
+  for (const l of $('import-txt').value.split(/\s+/).filter(l => l.startsWith(CONFIG.CODE + ':'))) {
+    try {
+      const d = JSON.parse(decodeURIComponent(escape(atob(l.slice(CONFIG.CODE.length + 1)))));
+      const r = cleanRow('x', d); if (!VALID(r)) throw new Error('vacío');
+      let h = 0; const s = r.alias + '|' + r.grupo; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      const id = 'imp-' + (h >>> 0).toString(36);
+      if (CONFIG.ENDPOINT) await remotePost(id, d); else imp[id] = d;
+      ok++;
+    } catch (e) { bad++; }
+  }
+  if (!CONFIG.ENDPOINT) saveLocalImports(imp);
+  st.className = 'status ' + (bad ? 'err' : 'ok');
+  st.textContent = ok + ' código(s) importado(s)' + (bad ? ' · ' + bad + ' con error' : '') + (CONFIG.ENDPOINT ? '.' : ' en este navegador.');
+  if (ok) $('import-txt').value = '';
+  refreshNow();
+};
+(function () { // botón para vaciar los códigos importados en modo local
+  const b = document.createElement('button'); b.className = 'btn sec'; b.textContent = 'Borrar los importados de este navegador';
+  b.onclick = () => { saveLocalImports({}); refreshNow(); const st = $('import-status'); st.classList.remove('hidden'); st.className = 'status'; st.textContent = 'Se borraron los códigos importados en este navegador.'; };
+  if (!CONFIG.ENDPOINT) $('btn-import').parentNode.after(b);
+})();
+
+// ===================== Arranque =====================
+setupCase(); route(); initDb();
+</script>
+</body>
+</html>

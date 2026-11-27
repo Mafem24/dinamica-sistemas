@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de Dinámica de Sistemas — Experimentos de Sterman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f5f1; --surface:#ffffff; --line:#e3e0d8; --ink:#1d1d1b; --ink2:#5f5d57; --ink3:#8c8980;
+  --accent:#1f5f8b; --accent-soft:#e6eff6;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --ref:#6b6b6b;
+  --good:#0a7a2a; --bad:#c0392b; --warn:#b26b00;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hwrap{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-weight:600}
+.brand small{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:12px;color:var(--ink2)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:7px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--accent-soft);color:var(--accent)}
+nav a .ok{color:var(--good);margin-left:4px}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+section{display:none}
+section.on{display:block}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:28px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:820px}
+.lead{color:var(--ink2);font-size:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.exp-card h3{font-size:16px}
+.exp-card .meta{font-size:13px;color:var(--ink3);margin-bottom:8px}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--surface);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:160px}
+.note{font-size:13px;color:var(--ink2)}
+.status{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--bg);color:var(--ink2);margin-top:10px}
+.status.ok{background:#e8f5ec;color:var(--good)}
+.status.err{background:#fbeaea;color:var(--bad)}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.tile .k{font-size:12px;color:var(--ink2);font-weight:500}
+.tile .v{font-size:26px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .r{font-size:12px;color:var(--ink3)}
+/* Wason */
+.cards{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0}
+.wcard{width:110px;height:150px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:52px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:all .12s}
+.wcard:hover{border-color:var(--accent)}
+.wcard.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);transform:translateY(-4px)}
+.wcard[aria-disabled=true]{cursor:default}
+/* Beer */
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stage{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;text-align:center;position:relative}
+.stage.me{border:2px solid var(--accent);background:var(--accent-soft)}
+.stage .nm{font-weight:600;font-size:13px}
+.stage .ni{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stage .pipe{font-size:11px;color:var(--ink3)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dash .tile .v{font-size:22px}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+.order-box{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:14px}
+.order-box input{width:140px;font-size:20px;font-weight:700}
+.weekbadge{white-space:nowrap;display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:3px 12px;font-weight:600;font-size:13px}
+.chart-box{position:relative;height:280px}
+.chart-box.sm{height:220px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--ink2);font-weight:600;background:var(--bg);position:sticky;top:0}
+.tablewrap{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--bg);color:var(--ink2)}
+.pill.g{background:#e8f5ec;color:var(--good)} .pill.b{background:#fbeaea;color:var(--bad)}
+.hidden{display:none!important}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.ref{font-size:12px;color:var(--ink3);border-left:3px solid var(--line);padding-left:10px;margin-top:10px}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#offline-box{margin-top:16px!important}
+code.code{display:block;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px;font-size:11px;max-height:90px;overflow:auto}
+@media (max-width:640px){.chain{grid-template-columns:repeat(2,1fr)}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="brand">Laboratorio de Dinámica de Sistemas<small>Experimentos de Sterman (2000), <i>Business Dynamics</i></small></div>
+  <nav id="nav">
+    <a href="#inicio" data-s="inicio">Inicio</a>
+    <a href="#wason" data-s="wason">1. Las cuatro cartas<span class="ok hidden" id="ok-wason">✓</span></a>
+    <a href="#papel" data-s="papel">2. Doblar el papel<span class="ok hidden" id="ok-papel">✓</span></a>
+    <a href="#cerveza" data-s="cerveza">3. Juego de la cerveza<span class="ok hidden" id="ok-beer">✓</span></a>
+    <a href="#panel" data-s="panel">Panel de resultados</a>
+  </nav>
+</div></header>
+<main>
+
+<!-- ================= INICIO ================= -->
+<section id="s-inicio">
+  <h1>Experimentos sobre la percepción equivocada de la retroalimentación</h1>
+  <p class="lead">Sterman documenta en <i>Business Dynamics</i> que las personas, incluso con formación técnica, toman decisiones deficientes en sistemas con retroalimentación, demoras y acumulaciones. Este laboratorio reproduce tres de las pruebas que presenta en el libro para que las viva en primera persona y luego compare los resultados del grupo con los reportados en la literatura.</p>
+
+  <div class="card" style="margin:20px 0">
+    <h3>Identificación del participante</h3>
+    <p class="note">Use un seudónimo o su código de estudiante. El código de grupo lo da el docente y sirve para filtrar los resultados del curso.</p>
+    <div class="row">
+      <div><label for="alias">Seudónimo o código</label><input type="text" id="alias" maxlength="40" placeholder="Ej.: 1020345 o Ana G."></div>
+      <div><label for="grupo">Código de grupo</label><input type="text" id="grupo" maxlength="30" placeholder="Ej.: DS-2026-2-G1"></div>
+      <div style="flex:0"><button class="btn" id="btn-save-id">Guardar</button></div>
+    </div>
+    <div class="status" id="conn-status">Preparando la aplicación…</div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card exp-card"><h3>1. Las cuatro cartas</h3><div class="meta">Cap. 1 · Wason y Johnson-Laird (1972) · 2 min</div>
+      <p class="note">¿Cómo pone a prueba una regla? Mide el sesgo de confirmación, que según Sterman frena el aprendizaje de doble ciclo.</p>
+      <a class="btn sec" href="#wason">Comenzar</a></div>
+    <div class="card exp-card"><h3>2. Doblar el papel</h3><div class="meta">Cap. 8 · Crecimiento exponencial · 1 min</div>
+      <p class="note">Estime el grosor de una hoja doblada 42 veces. Mide la tendencia a extrapolar de forma lineal lo que crece de forma exponencial.</p>
+      <a class="btn sec" href="#papel">Comenzar</a></div>
+    <div class="card exp-card"><h3>3. Juego de la cerveza</h3><div class="meta">Cap. 17.4 · Sterman (1989b) · 15–20 min</div>
+      <p class="note">Gestione un eslabón de una cadena de suministro durante 36 semanas. Al terminar se estima su regla de decisión, como hizo Sterman con 44 jugadores.</p>
+      <a class="btn sec" href="#cerveza">Comenzar</a></div>
+  </div>
+  <p class="ref" style="margin-top:22px">Fuente: Sterman, J. D. (2000). <i>Business dynamics: Systems thinking and modeling for a complex world</i>. Irwin/McGraw-Hill. Secciones 1.3 (tabla 1-4 y figura 1-13), 8.4 (paper folding) y 17.4 (Beer Distribution Game).</p>
+</section>
+
+<!-- ================= WASON ================= -->
+<section id="s-wason">
+  <h1>1. Las cuatro cartas</h1>
+  <p class="lead">Cada carta tiene una letra en una cara y un número en la otra. Alguien afirma la siguiente regla:</p>
+  <div class="card" style="font-size:17px;font-weight:600;max-width:820px">«Si una carta tiene una vocal en una cara, entonces tiene un número par en la otra».</div>
+  <p style="margin-top:14px">Seleccione <b>el menor número de cartas</b> que necesita voltear para comprobar si la regla es verdadera o falsa.</p>
+  <div class="cards" id="wcards">
+    <div class="wcard" data-c="E" role="button" tabindex="0">E</div>
+    <div class="wcard" data-c="K" role="button" tabindex="0">K</div>
+    <div class="wcard" data-c="4" role="button" tabindex="0">4</div>
+    <div class="wcard" data-c="7" role="button" tabindex="0">7</div>
+  </div>
+  <button class="btn" id="btn-wason" disabled>Confirmar mi respuesta</button>
+  <div id="wason-res" class="card hidden" style="margin-top:18px">
+    <h3 id="wason-verdict"></h3>
+    <p id="wason-text"></p>
+    <p class="note">La regla tiene la forma «si p, entonces q». Solo puede refutarse con una carta que muestre p y no q. Por eso hay que voltear la <b>E</b> (p) y el <b>7</b> (no q). El 4 no sirve: si al reverso hay una consonante, la regla no dice nada sobre ese caso. Wason y Johnson-Laird (1972) encontraron que la mayoría elige E, o E y 4; menos del 4 % responde E y 7 (Sterman, 2000, p. 31).</p>
+    <p class="note"><b>Relación con la Dinámica de Sistemas:</b> buscar evidencia que confirma lo que ya creemos, y no evidencia que pueda refutarlo, retrasa la detección de anomalías y el aprendizaje sobre la estructura del sistema.</p>
+    <a class="btn sec" href="#papel">Siguiente experimento →</a>
+  </div>
+</section>
+
+<!-- ================= PAPEL ================= -->
+<section id="s-papel">
+  <h1>2. Doblar el papel</h1>
+  <p class="lead">Tome una hoja de papel común de 0,1 mm de grosor. Dóblela por la mitad, luego otra vez por la mitad, y así sucesivamente. Suponga que fuera físicamente posible doblarla <b>42 veces</b>.</p>
+  <div class="card" style="max-width:820px">
+    <p><b>¿Qué grosor tendría la hoja después de 42 dobleces?</b> Responda de manera intuitiva, sin calculadora.</p>
+    <div class="row">
+      <div><label for="papel-v">Mi estimación</label><input type="number" id="papel-v" min="0" step="any" placeholder="Ej.: 30"></div>
+      <div><label for="papel-u">Unidad</label><select id="papel-u"><option value="0.001">milímetros</option><option value="0.01">centímetros</option><option value="1" selected>metros</option><option value="1000">kilómetros</option></select></div>
+      <div style="flex:0"><button class="btn" id="btn-papel">Confirmar</button></div>
+    </div>
+  </div>
+  <div id="papel-res" class="card hidden" style="margin-top:18px;max-width:820px">
+    <h3>Resultado</h3>
+    <p id="papel-text"></p>
+    <div class="chart-box sm"><canvas id="ch-papel-me"></canvas></div>
+    <p class="note">Cada doblez duplica el grosor: 0,1 mm × 2<sup>42</sup> ≈ 440.000 km, más que la distancia de la Tierra a la Luna. Sterman reporta que la mayoría de las personas estima menos de un metro, incluso para 100 dobleces (p. 270). Tendemos a extrapolar de forma lineal procesos que se rigen por retroalimentación positiva.</p>
+    <a class="btn sec" href="#cerveza">Siguiente experimento →</a>
+  </div>
+</section>
+
+<!-- ================= CERVEZA ================= -->
+<section id="s-cerveza">
+  <h1>3. Juego de la cerveza</h1>
+  <div id="beer-intro">
+    <p class="lead">Usted gestiona un eslabón de una cadena de suministro con cuatro etapas: minorista, mayorista, distribuidor y fábrica. Las otras tres etapas las maneja el computador.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Reglas del juego</h3>
+        <p class="note">Cada semana usted: (1) recibe la mercancía que pidió hace un tiempo, (2) recibe un pedido de su cliente, (3) despacha lo que puede de su inventario y (4) decide cuántas cajas pedir a su proveedor.</p>
+        <p class="note">Su pedido tarda 2 semanas en llegar al proveedor y la mercancía tarda 2 semanas en llegar a usted. La fábrica tarda 3 semanas en producir. Lo que no pueda despachar queda como pedido pendiente y debe entregarse después.</p>
+        <p class="note"><b>Objetivo:</b> minimizar el costo total del equipo. Cada caja en inventario cuesta $0,50 por semana y cada caja pendiente cuesta $1,00 por semana. El juego dura 36 semanas y parte de una situación estable: inventario de 12 cajas y pedidos de 4 cajas por semana.</p>
+      </div>
+      <div class="card">
+        <h3>Elija su rol</h3>
+        <div class="row"><div><label for="beer-role">Rol</label>
+          <select id="beer-role"><option value="0">Minorista</option><option value="1">Mayorista</option><option value="2">Distribuidor</option><option value="3" selected>Fábrica</option><option value="r">Asignación aleatoria</option></select></div></div>
+        <p class="note" style="margin-top:10px">Las demás etapas siguen la regla de decisión promedio que Sterman (1989b) estimó para jugadores reales: suavizan la demanda (1,82 semanas), corrigen el inventario en 3,85 semanas y consideran solo el 34 % de la línea de suministro.</p>
+        <button class="btn" id="btn-beer-start">Iniciar el juego</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="beer-play" class="hidden">
+    <div class="row" style="align-items:center;margin-bottom:6px"><div style="flex:0;min-width:auto"><span class="weekbadge" id="b-week">Semana 1</span></div><div><b id="b-role"></b></div></div>
+    <div class="chain" id="b-chain"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Su eslabón esta semana</h3>
+        <div class="dash">
+          <div class="tile"><div class="k">Pedido recibido de su cliente</div><div class="v" id="d-inc"></div></div>
+          <div class="tile"><div class="k">Mercancía recibida</div><div class="v" id="d-rec"></div></div>
+          <div class="tile"><div class="k">Inventario</div><div class="v" id="d-inv"></div></div>
+          <div class="tile"><div class="k">Pedidos pendientes</div><div class="v" id="d-back"></div></div>
+          <div class="tile"><div class="k">Línea de suministro (pedido aún sin recibir)</div><div class="v" id="d-sl"></div></div>
+          <div class="tile"><div class="k">Su costo acumulado</div><div class="v" id="d-cost"></div></div>
+        </div>
+        <div class="order-box">
+          <div><label for="b-order">¿Cuántas cajas pide esta semana?</label><input type="number" id="b-order" min="0" step="1" inputmode="numeric"></div>
+          <button class="btn" id="btn-order">Enviar pedido</button>
+        </div>
+        <p class="note" style="margin-top:8px">Atajo: escriba el número y presione Enter.</p>
+      </div>
+      <div class="card">
+        <h3>Su historial</h3>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Pedidos recibidos</span><span><i style="background:var(--s2)"></i>Sus pedidos</span><span><i style="background:var(--s3)"></i>Inventario neto</span></div>
+        <div class="chart-box"><canvas id="ch-beer-live"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="beer-res" class="hidden">
+    <h2>Resultados de su partida</h2>
+    <div class="grid g4" id="beer-tiles"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Pedidos de las cuatro etapas</h3>
+        <div class="legend" id="lg1"></div>
+        <div class="chart-box"><canvas id="ch-beer-ord"></canvas></div></div>
+      <div class="card"><h3>Inventario neto (inventario − pendientes)</h3>
+        <div class="legend" id="lg2"></div>
+        <div class="chart-box"><canvas id="ch-beer-net"></canvas></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Su regla de decisión estimada</h3>
+        <p class="note">Se ajustó la heurística de gestión de stocks de Sterman (ecuación 17-13d): <br><i>Pedido = Demanda esperada + (Stock total deseado − Inventario neto − WSL × Línea de suministro) / SAT</i></p>
+        <div id="beer-est"></div>
+      </div>
+      <div class="card"><h3>Pedidos reales vs. regla estimada</h3>
+        <div class="legend"><span><i style="background:var(--s2)"></i>Sus pedidos</span><span><i style="background:var(--ref)"></i>Regla estimada</span></div>
+        <div class="chart-box"><canvas id="ch-beer-fit"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Interpretación</h3>
+      <div id="beer-interp"></div>
+      <div class="row" style="margin-top:12px"><div style="flex:0"><button class="btn sec" id="btn-beer-again">Jugar otra vez</button></div><div style="flex:0"><a class="btn" href="#panel">Ver resultados del grupo</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL ================= -->
+<section id="s-panel">
+  <h1>Panel de resultados del grupo</h1>
+  <p class="lead">Se actualiza en tiempo real a medida que los participantes terminan cada experimento. Las líneas de referencia corresponden a los valores reportados por Sterman.</p>
+  <div class="row" style="margin:14px 0">
+    <div style="max-width:260px"><label for="f-grupo">Grupo</label><select id="f-grupo"><option value="*">Todos los grupos</option></select></div>
+    <div><span class="status" id="panel-status" style="display:inline-block;margin:0">Cargando…</span></div>
+  </div>
+  <div class="grid g4" id="kpis"></div>
+
+  <h2>Las cuatro cartas</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Combinaciones elegidas (% de participantes)</h3><div class="chart-box sm"><canvas id="ch-p-wason"></canvas></div>
+      <p class="note">Respuesta correcta: E y 7. Referencia: menos del 4 % la elige (Wason y Johnson-Laird, 1972).</p></div>
+    <div class="card"><h3>Doblar el papel: estimaciones (escala logarítmica)</h3><div class="chart-box sm"><canvas id="ch-p-papel"></canvas></div>
+      <p class="note">Número de participantes por orden de magnitud de su estimación. Valor real: 4,4 × 10<sup>8</sup> m (440.000 km).</p></div>
+  </div>
+
+  <h2>Juego de la cerveza</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Pedidos de cada participante por semana</h3>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Un participante</span><span><i style="background:var(--ink)"></i>Demanda del consumidor</span></div>
+      <div class="chart-box"><canvas id="ch-p-orders"></canvas></div>
+      <p class="note">Si el grupo reproduce el hallazgo de Sterman, se verán oscilación, amplificación y retraso de fase pese a que la demanda solo cambia una vez (de 4 a 8 cajas).</p></div>
+    <div class="card"><h3>Peso dado a la línea de suministro (WSL) vs. costo</h3>
+      <div class="legend"><span><i style="background:#257de0"></i>Minorista</span><span><i style="background:#f47230"></i>Mayorista</span><span><i style="background:#00b894"></i>Distribuidor</span><span><i style="background:#f2a600"></i>Fábrica</span><span><i style="background:#6b6b6b"></i>Promedio Sterman (0,34)</span></div>
+      <div class="chart-box"><canvas id="ch-p-wsl"></canvas></div>
+      <p class="note">Cada punto es una partida. WSL = 1 significa considerar todo lo pedido y aún no recibido; Sterman estimó un promedio de 0,34.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="align-items:center;margin-bottom:10px"><div><h3 style="margin:0">Detalle por participante</h3></div><div style="flex:0"><button class="btn sec" id="btn-csv">Copiar tabla (CSV)</button></div></div>
+    <div class="tablewrap"><table id="tbl"><thead><tr><th>Participante</th><th>Grupo</th><th>Cartas</th><th>Papel (m)</th><th>Rol</th><th>Costo propio</th><th>Costo equipo / ref.</th><th>Amplificación</th><th>WSL</th><th>SAT</th><th>R²</th></tr></thead><tbody></tbody></table></div>
+    <div class="status hidden" id="csv-status"></div>
+    <textarea id="csv-out" class="hidden" readonly style="margin-top:8px"></textarea>
+  </div>
+
+  <div class="card hidden" id="import-card" style="margin-top:16px">
+    <h3>Importar códigos de resultado (docente)</h3>
+    <p class="note">Si un estudiante no pudo guardar en línea (por ejemplo, porque tiene acceso solo de lectura), la aplicación le entrega un código. Pegue aquí uno o varios códigos, uno por línea.</p>
+    <textarea id="import-txt" placeholder="SD1:…"></textarea>
+    <div class="row" style="margin-top:8px"><div style="flex:0"><button class="btn" id="btn-import">Importar</button></div></div>
+    <div class="status hidden" id="import-status"></div>
+  </div>
+</section>
+
+<div id="offline-box" class="card hidden">
+  <h3>Su código de resultados</h3>
+  <p class="note">Si sus resultados no se enviaron automáticamente, copie este código y entrégueselo al docente (por correo o en la plataforma del curso) para que lo importe al panel.</p>
+  <code class="code" id="offline-code"></code>
+  <div class="copyrow" style="margin-top:8px"><button class="btn sec" id="btn-copycode">Copiar código</button><span class="note" id="copy-msg"></span></div>
+</div>
+</main>
+<script>
+// ========================= CONFIGURACIÓN =========================
+// Pegue entre las comillas la URL de su aplicación web de Google Apps Script (termina en /exec).
+// Si la deja vacía, la aplicación funciona en modo local: cada estudiante obtiene un código
+// de resultados y el docente lo importa en el panel abriendo la página con ?docente al final de la dirección.
+const CONFIG = {
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbzGbVo5R8I23AC5ukTyTVut97YS43y9W3-qjVECtif20xFXQzhU_5vBku4p2dyrWC2X/exec',
+  APP: 'lab',          // no cambiar: identifica la aplicación en la hoja de resultados
+  CODE: 'SD1',
+  POLL_MS: 10000       // cada cuánto se actualiza el panel (milisegundos)
+};
+// ================================================================
+</script>
+<script>
+// ===== Motor de simulación del Beer Distribution Game (Sterman 1989b; Business Dynamics, cap. 17.4) =====
+const BG = {
+  WEEKS: 36,
+  INV0: 12,
+  D_ORD: 2,      // demora de envío de pedidos (semanas)
+  D_SHIP: 2,     // demora de transporte (semanas)
+  D_PROD: 3,     // solicitud + producción en fábrica (semanas)
+  H: 0.5,        // costo de inventario ($/caja/semana)
+  B: 1.0,        // costo de pedidos pendientes ($/caja/semana)
+  ROLES: ['Minorista', 'Mayorista', 'Distribuidor', 'Fábrica'],
+  // Parámetros medios estimados por Sterman (1989b) para 44 jugadores (Business Dynamics, nota 7, p. 694)
+  STERMAN: { TEO: 1.82, SAT: 3.85, WSL: 0.34 },
+  demand(t) { return t <= 4 ? 4 : 8; }
+};
+
+function bgSum(a) { return a.reduce((s, x) => s + x, 0); }
+
+function bgNewChain() {
+  const st = [];
+  for (let i = 0; i < 4; i++) {
+    st.push({
+      inv: BG.INV0, back: 0,
+      inShip: i < 3 ? [4, 4] : [4, 4, 4],
+      inOrd: i > 0 ? [4, 4] : null,
+      EL: 4,
+      h: { inv: [], back: [], net: [], inc: [], ord: [], rec: [], sl: [], cost: [] },
+      incoming: 0, received: 0, cost: 0
+    });
+  }
+  return { st, t: 0, phase: 'decide' };
+}
+
+// Línea de suministro de la etapa i: pedidos en tránsito al proveedor + pedidos pendientes del proveedor + envíos en camino
+function bgSupplyLine(ch, i) {
+  const st = ch.st;
+  if (i < 3) return bgSum(st[i + 1].inOrd) + st[i + 1].back + bgSum(st[i].inShip);
+  return bgSum(st[3].inShip);
+}
+
+// Fases 1-3 de la semana t: recibir envíos, recibir pedidos, despachar
+function bgAdvance(ch) {
+  ch.t += 1;
+  const t = ch.t, st = ch.st;
+  for (let i = 0; i < 4; i++) { const r = st[i].inShip.shift(); st[i].received = r; st[i].inv += r; }
+  for (let i = 0; i < 4; i++) { st[i].incoming = i === 0 ? BG.demand(t) : st[i].inOrd.shift(); }
+  for (let i = 0; i < 4; i++) {
+    const s = st[i];
+    const need = s.incoming + s.back;
+    const ship = Math.min(s.inv, need);
+    s.inv -= ship; s.back = need - ship;
+    if (i > 0) st[i - 1].inShip.push(ship);
+    const c = BG.H * s.inv + BG.B * s.back;
+    s.cost += c;
+    s.h.cost.push(c);
+  }
+}
+
+// Regla de decisión de ajuste de stocks (ec. 17-13d)
+function bgRuleOrder(ch, i, p) {
+  const s = ch.st[i];
+  s.EL += (s.incoming - s.EL) / p.TEO;
+  const S = s.inv - s.back, SL = bgSupplyLine(ch, i);
+  let ets;
+  if (p.mode === 'sterman') ets = p.ETS[i];
+  else ets = p.Sstar + p.WSL * s.EL * (i < 3 ? 3 : 2); // línea de suministro deseada = pérdidas esperadas x demora
+  return Math.max(0, Math.round(s.EL + (ets - S - p.WSL * SL) / p.SAT));
+}
+
+// ETS* calibrado para que la regla de Sterman arranque en equilibrio (pide 4 cuando la demanda es 4)
+function bgSternETS() {
+  const ch = bgNewChain(); bgAdvance(ch);
+  return [0, 1, 2, 3].map(i => (ch.st[i].inv - ch.st[i].back) + BG.STERMAN.WSL * bgSupplyLine(ch, i));
+}
+
+// Fase 4: pedidos. orders[i] = número (jugador humano) o null (regla)
+function bgDecide(ch, orders, p) {
+  const st = ch.st;
+  const ord = [];
+  for (let i = 0; i < 4; i++) {
+    const s = st[i];
+    const S = s.inv - s.back, SL = bgSupplyLine(ch, i);
+    let o;
+    if (orders && orders[i] != null) { o = Math.max(0, Math.round(orders[i])); s.EL += (s.incoming - s.EL) / BG.STERMAN.TEO; }
+    else o = bgRuleOrder(ch, i, p);
+    ord.push(o);
+    s.h.inv.push(s.inv); s.h.back.push(s.back); s.h.net.push(S);
+    s.h.inc.push(s.incoming); s.h.rec.push(s.received); s.h.sl.push(SL); s.h.ord.push(o);
+  }
+  for (let i = 0; i < 4; i++) {
+    if (i < 3) st[i + 1].inOrd.push(ord[i]); else st[3].inShip.push(ord[3]);
+  }
+}
+
+function bgSternParams() { return { mode: 'sterman', TEO: BG.STERMAN.TEO, SAT: BG.STERMAN.SAT, WSL: BG.STERMAN.WSL, ETS: bgSternETS() }; }
+
+function bgRunAll(p) {
+  const ch = bgNewChain();
+  for (let w = 0; w < BG.WEEKS; w++) { bgAdvance(ch); bgDecide(ch, null, p); }
+  return ch;
+}
+function bgTeamCost(ch) { return bgSum(ch.st.map(s => s.cost)); }
+
+// Referencia: mejor política de la familia que considera toda la línea de suministro (WSL = 1)
+let _bgBench = null;
+function bgBenchmark() {
+  if (_bgBench) return _bgBench;
+  let best = null;
+  for (let Sstar = 0; Sstar <= 12; Sstar++) for (let SAT = 1; SAT <= 16; SAT += 0.5) for (const TEO of [1, 1.82, 3]) {
+    const p = { mode: 'good', Sstar, SAT, WSL: 1, TEO };
+    const ch = bgRunAll(p);
+    const c = bgTeamCost(ch);
+    if (!best || c < best.cost) best = { cost: c, p, roleCost: ch.st.map(s => s.cost) };
+  }
+  _bgBench = best; return best;
+}
+
+// ===== Estimación de la regla de decisión del jugador (como en Sterman 1989b) =====
+// OR = EL + (ETS* - S - WSL*SL)/SAT ; EL por suavización exponencial con TEO; MCO sobre (a, b, c) para cada TEO
+function bgSolve3(A, y) {
+  // A: n x 3 ; regresión por ecuaciones normales
+  const n = A.length; const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; const v = [0, 0, 0];
+  for (let k = 0; k < n; k++) for (let i = 0; i < 3; i++) { v[i] += A[k][i] * y[k]; for (let j = 0; j < 3; j++) M[i][j] += A[k][i] * A[k][j]; }
+  // Gauss
+  for (let i = 0; i < 3; i++) {
+    let piv = i; for (let r = i + 1; r < 3; r++) if (Math.abs(M[r][i]) > Math.abs(M[piv][i])) piv = r;
+    if (Math.abs(M[piv][i]) < 1e-9) return null;
+    [M[i], M[piv]] = [M[piv], M[i]];[v[i], v[piv]] = [v[piv], v[i]];
+    for (let r = 0; r < 3; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c < 3; c++) M[r][c] -= f * M[i][c]; v[r] -= f * v[i]; }
+  }
+  return [v[0] / M[0][0], v[1] / M[1][1], v[2] / M[2][2]];
+}
+
+function bgEstimate(h) {
+  const n = h.ord.length;
+  const y = h.ord;
+  const my = bgSum(y) / n;
+  const sst = bgSum(y.map(v => (v - my) ** 2));
+  if (n < 8 || sst < 1e-9) return { ok: false, reason: 'Los pedidos casi no variaron; no es posible estimar la regla.' };
+  const nz = y.filter(v => v > 0).length;
+  let best = null;
+  for (let TEO = 1; TEO <= 10.001; TEO += 0.1) {
+    let EL = 4; const ELs = [];
+    for (let k = 0; k < n; k++) { EL += (h.inc[k] - EL) / TEO; ELs.push(EL); }
+    const A = [], z = [];
+    // se excluyen las semanas con pedido 0 (censuradas por la restricción de no negatividad)
+    for (let k = 0; k < n; k++) { if (y[k] > 0 || nz < 8) { A.push([1, h.net[k], h.sl[k]]); z.push(y[k] - ELs[k]); } }
+    const coef = bgSolve3(A, z); if (!coef) continue;
+    let sse = 0; const fit = [];
+    for (let k = 0; k < n; k++) { const f = ELs[k] + coef[0] + coef[1] * h.net[k] + coef[2] * h.sl[k]; fit.push(f); sse += (y[k] - Math.max(0, f)) ** 2; }
+    if (!best || sse < best.sse) best = { sse, coef, TEO, fit };
+  }
+  if (!best) return { ok: false, reason: 'No fue posible ajustar la regla.' };
+  const [a, b, c] = best.coef;
+  const r2 = 1 - best.sse / sst;
+  if (b >= 0) return { ok: false, r2, TEO: best.TEO, fit: best.fit, reason: 'Sus pedidos no responden al inventario como supone la regla (coeficiente del inventario no negativo).' };
+  const SAT = -1 / b, WSL = c / b, ETS = a * SAT;
+  return { ok: true, SAT, WSL, ETS, TEO: best.TEO, r2, fit: best.fit.map(v => Math.max(0, v)) };
+}
+
+function bgStd(a) { const m = bgSum(a) / a.length; return Math.sqrt(bgSum(a.map(v => (v - m) ** 2)) / a.length); }
+
+function bgSummary(ch, role) {
+  const s = ch.st[role];
+  const demand = []; for (let t = 1; t <= BG.WEEKS; t++) demand.push(BG.demand(t));
+  const bench = bgBenchmark();
+  const team = bgTeamCost(ch);
+  const est = bgEstimate(s.h);
+  let peak = 0, peakWeek = 0; s.h.ord.forEach((o, k) => { if (o > peak) { peak = o; peakWeek = k + 1; } });
+  return {
+    role, roleName: BG.ROLES[role],
+    cost: s.cost, teamCost: team, bench: bench.cost, ratio: team / bench.cost,
+    roleBench: bench.roleCost[role], roleRatio: s.cost / bench.roleCost[role],
+    amp: bgStd(s.h.ord) / bgStd(demand), peak, peakWeek,
+    minNet: Math.min(...s.h.net), maxNet: Math.max(...s.h.net),
+    est
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { BG, bgNewChain, bgAdvance, bgDecide, bgSternParams, bgRunAll, bgTeamCost, bgBenchmark, bgEstimate, bgSummary, bgSupplyLine };
+
+// ===================== Utilidades =====================
+const $ = id => document.getElementById(id);
+const nf = (v, d = 0) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600'];
+const REF = '#6b6b6b', INK = '#1d1d1b';
+const num = v => { const n = Number(v); return isFinite(n) ? n : null; };
+const str = (v, n = 40) => (typeof v === 'string' ? v : '').slice(0, n);
+function fmtLen(m) {
+  if (m == null || !isFinite(m)) return '—';
+  if (m >= 1e3) return nf(m / 1e3, m < 1e4 ? 1 : 0) + ' km';
+  if (m >= 1) return nf(m, m < 10 ? 2 : 0) + ' m';
+  if (m >= 0.01) return nf(m * 100, 1) + ' cm';
+  return nf(m * 1000, 2) + ' mm';
+}
+if (typeof Chart === 'undefined') { // la librería de gráficos no cargó: la app sigue funcionando sin gráficos
+  window.Chart = function () { this.data = { datasets: [{}, {}, {}] }; };
+  Chart.prototype.destroy = function () { }; Chart.prototype.update = function () { };
+  Chart.defaults = { font: {}, plugins: { legend: {} } };
+}
+Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#5f5d57';
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.animation = false;
+const gridColor = '#ece9e1';
+function axes(xTitle, yTitle, extra = {}) {
+  return {
+    x: Object.assign({ grid: { color: gridColor }, title: { display: !!xTitle, text: xTitle } }, extra.x || {}),
+    y: Object.assign({ grid: { color: gridColor }, title: { display: !!yTitle, text: yTitle } }, extra.y || {})
+  };
+}
+const charts = {};
+function mkChart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); return charts[id]; }
+const weeks = Array.from({ length: BG.WEEKS }, (_, i) => i + 1);
+const demandSeries = weeks.map(t => BG.demand(t));
+
+// ===================== Estado local =====================
+let me = { alias: '', grupo: '', wason: null, papel: null, beer: null, beerPlays: 0 };
+try { const s = localStorage.getItem('sd-lab-me'); if (s) me = Object.assign(me, JSON.parse(s)); } catch (e) { }
+function persistLocal() { try { localStorage.setItem('sd-lab-me', JSON.stringify(me)); } catch (e) { } }
+
+// ===================== Navegación =====================
+const SECTIONS = ['inicio', 'wason', 'papel', 'cerveza', 'panel'];
+function route() {
+  let h = (location.hash || '#inicio').slice(1); if (!SECTIONS.includes(h)) h = 'inicio';
+  SECTIONS.forEach(s => $('s-' + s).classList.toggle('on', s === h));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.s === h));
+  if (h === 'panel') renderPanel();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+function refreshChecks() {
+  $('ok-wason').classList.toggle('hidden', !me.wason);
+  $('ok-papel').classList.toggle('hidden', !me.papel);
+  $('ok-beer').classList.toggle('hidden', !me.beer);
+}
+
+// ===================== Almacenamiento (versión independiente: hoja de Google o modo local) =====================
+let rows = [], dbReady = false, writable = true, writing = Promise.resolve();
+const owner = /docente/i.test(location.search) || /docente/i.test(location.hash);
+let clientId = null;
+try { clientId = localStorage.getItem('sd-' + CONFIG.APP + '-id'); } catch (e) { }
+if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem('sd-' + CONFIG.APP + '-id', clientId); } catch (e) { } }
+function setConn(msg, cls) { const el = $('conn-status'); el.textContent = msg; el.className = 'status ' + (cls || ''); }
+function resultCode() { return CONFIG.CODE + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(payload())))); }
+function showOffline() { if (!HAS_RESULTS()) return; $('offline-box').classList.remove('hidden'); $('offline-code').textContent = resultCode(); }
+function localImports() { try { return JSON.parse(localStorage.getItem('sd-' + CONFIG.APP + '-imp') || '{}'); } catch (e) { return {}; } }
+function saveLocalImports(o) { try { localStorage.setItem('sd-' + CONFIG.APP + '-imp', JSON.stringify(o)); } catch (e) { } }
+async function remotePost(id, data) {
+  // Sin encabezado Content-Type: el navegador envía text/plain y Google Apps Script lo acepta sin bloqueo CORS
+  const r = await fetch(CONFIG.ENDPOINT, { method: 'POST', body: JSON.stringify({ app: CONFIG.APP, id, data }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
+}
+async function remoteGet() {
+  const r = await fetch(CONFIG.ENDPOINT + '?app=' + encodeURIComponent(CONFIG.APP) + '&t=' + Date.now());
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
+  return Array.isArray(j.rows) ? j.rows : [];
+}
+let lastRemote = [];
+function mergeRows() {
+  const map = new Map();
+  lastRemote.forEach(x => { if (x && typeof x.id === 'string') map.set(x.id, x.data); });
+  Object.entries(localImports()).forEach(([id, d]) => { if (!map.has(id)) map.set(id, d); });
+  if (!CONFIG.ENDPOINT && HAS_RESULTS() && !owner) map.set('local', payload());
+  rows = [...map].map(([id, d]) => cleanRow(id, d));
+  dbReady = true;
+  updateGroupFilter();
+  if ($('s-panel').classList.contains('on')) renderPanel();
+}
+async function refreshNow() {
+  if (!CONFIG.ENDPOINT) { mergeRows(); $('panel-status').textContent = 'Modo local · ' + rows.length + ' participante(s) en este navegador'; return; }
+  try {
+    lastRemote = await remoteGet(); mergeRows();
+    $('panel-status').textContent = 'En vivo (cada ' + Math.round(CONFIG.POLL_MS / 1000) + ' s) · ' + rows.length + ' participante(s) · actualizado ' + new Date().toLocaleTimeString('es-CO');
+  } catch (e) { $('panel-status').textContent = 'No se pudo leer la hoja de resultados; se reintentará.'; mergeRows(); }
+}
+function save() {
+  persistLocal(); if (typeof refreshChecks === 'function') refreshChecks();
+  if (!CONFIG.ENDPOINT) { showOffline(); mergeRows(); return; }
+  writing = writing.then(() => remotePost(clientId, payload()))
+    .then(() => { setConn('Resultados enviados al panel del grupo.', 'ok'); $('offline-box').classList.add('hidden'); refreshNow(); })
+    .catch(() => { setConn('No se pudieron enviar los resultados (¿sin internet?). Se genera un código para entregar al docente.', 'err'); showOffline(); });
+}
+async function initDb() {
+  if (owner) $('import-card').classList.remove('hidden');
+  if (!CONFIG.ENDPOINT) {
+    setConn('Modo local: los resultados quedan en este navegador. Al terminar, copie su código de resultados y envíeselo al docente.', '');
+    showOffline(); refreshNow(); return;
+  }
+  setConn('Conectado. Sus resultados se enviarán automáticamente al panel del grupo.', 'ok');
+  await refreshNow();
+  setInterval(refreshNow, CONFIG.POLL_MS);
+  if (HAS_RESULTS()) save();
+}
+function payload() { return { alias: str(me.alias), grupo: str(me.grupo, 30), wason: me.wason, papel: me.papel, beer: me.beer, beerPlays: me.beerPlays || 0, updatedAt: new Date().toISOString(), v: 1 }; }
+function HAS_RESULTS() { return !!(me.wason || me.papel || me.beer); }
+function VALID(r) { return !!(r.wason || r.papel || r.beer); }
+// Los datos compartidos no son confiables: se validan y normalizan
+function cleanRow(id, d) {
+  d = d || {};
+  const w = d.wason && typeof d.wason === 'object' ? { sel: Array.isArray(d.wason.sel) ? d.wason.sel.filter(c => ['E', 'K', '4', '7'].includes(c)) : [], correct: !!d.wason.correct } : null;
+  const p = d.papel && typeof d.papel === 'object' && num(d.papel.m) != null ? { m: num(d.papel.m) } : null;
+  let b = null;
+  if (d.beer && typeof d.beer === 'object') {
+    const x = d.beer;
+    b = {
+      role: [0, 1, 2, 3].includes(x.role) ? x.role : null, cost: num(x.cost), teamCost: num(x.teamCost), ratio: num(x.ratio), roleRatio: num(x.roleRatio), amp: num(x.amp), peak: num(x.peak),
+      wsl: num(x.wsl), sat: num(x.sat), ets: num(x.ets), teo: num(x.teo), r2: num(x.r2), estOk: !!x.estOk,
+      orders: Array.isArray(x.orders) ? x.orders.slice(0, BG.WEEKS).map(num) : [], net: Array.isArray(x.net) ? x.net.slice(0, BG.WEEKS).map(num) : []
+    };
+  }
+  return { id, alias: str(d.alias) || 'Sin nombre', grupo: str(d.grupo, 30) || 'Sin grupo', wason: w, papel: p, beer: b, updatedAt: str(d.updatedAt, 30) };
+}
+
+// ===================== Identificación =====================
+$('alias').value = me.alias; $('grupo').value = me.grupo;
+$('btn-save-id').onclick = () => {
+  me.alias = $('alias').value.trim(); me.grupo = $('grupo').value.trim().toUpperCase();
+  $('grupo').value = me.grupo;
+  if (!me.alias) { setConn('Escriba un seudónimo o código antes de continuar.', 'err'); return; }
+  persistLocal(); if (HAS_RESULTS()) save(); setConn('Datos guardados. Puede comenzar los experimentos.', 'ok');
+};
+function needId() {
+  if (me.alias) return false;
+  location.hash = '#inicio'; setConn('Antes de comenzar, escriba su seudónimo o código y el código de grupo.', 'err'); $('alias').focus(); return true;
+}
+
+// ===================== Experimento 1: Wason =====================
+const wsel = new Set();
+document.querySelectorAll('.wcard').forEach(c => {
+  const tog = () => { if (me.wason) return; const k = c.dataset.c; wsel.has(k) ? wsel.delete(k) : wsel.add(k); c.classList.toggle('sel', wsel.has(k)); $('btn-wason').disabled = wsel.size === 0; };
+  c.onclick = tog; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
+});
+$('btn-wason').onclick = () => {
+  if (needId()) return;
+  const sel = ['E', 'K', '4', '7'].filter(k => wsel.has(k));
+  me.wason = { sel, correct: sel.join(',') === 'E,7', ts: new Date().toISOString() };
+  save(); showWason();
+};
+function showWason() {
+  if (!me.wason) return;
+  document.querySelectorAll('.wcard').forEach(c => { c.classList.toggle('sel', me.wason.sel.includes(c.dataset.c)); c.setAttribute('aria-disabled', 'true'); });
+  $('btn-wason').classList.add('hidden');
+  $('wason-res').classList.remove('hidden');
+  $('wason-verdict').textContent = me.wason.correct ? 'Respuesta correcta: E y 7' : 'Su respuesta: ' + me.wason.sel.join(' y ') + '. La respuesta correcta es E y 7.';
+  $('wason-text').textContent = me.wason.correct ? 'Usted buscó evidencia que podría refutar la regla, que es la estrategia correcta.' : 'Su elección busca sobre todo confirmar la regla, el mismo patrón que mostró la mayoría de participantes en los estudios originales.';
+}
+
+// ===================== Experimento 2: Papel =====================
+const PAPER_TRUE = 0.0001 * Math.pow(2, 42); // metros
+$('btn-papel').onclick = () => {
+  if (needId()) return;
+  const v = parseFloat($('papel-v').value), u = parseFloat($('papel-u').value);
+  if (!isFinite(v) || v <= 0) { $('papel-v').focus(); return; }
+  me.papel = { m: v * u, ts: new Date().toISOString() };
+  save(); showPapel();
+};
+function showPapel() {
+  if (!me.papel) return;
+  $('btn-papel').disabled = true; $('papel-v').disabled = true; $('papel-u').disabled = true;
+  $('papel-res').classList.remove('hidden');
+  const r = PAPER_TRUE / me.papel.m;
+  $('papel-text').textContent = 'Usted estimó ' + fmtLen(me.papel.m) + '. El valor real es ' + fmtLen(PAPER_TRUE) + '. ' +
+    (r > 1 ? 'Su estimación es ' + (r >= 1e3 ? 'del orden de 10^' + Math.round(Math.log10(r)) : nf(r, 1)) + ' veces menor que el valor real.' : 'Su estimación es igual o mayor que el valor real.');
+  const ks = [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+  mkChart('ch-papel-me', {
+    type: 'bar',
+    data: { labels: ['Su estimación', 'Valor real'], datasets: [{ data: [Math.log10(me.papel.m), Math.log10(PAPER_TRUE)], backgroundColor: [COLORS[1], COLORS[0]], borderRadius: 4, barThickness: 28 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, scales: { x: { min: -4, max: 9, grid: { color: gridColor }, title: { display: true, text: 'Grosor (escala logarítmica)' }, ticks: { stepSize: 1, callback: v => lenLabel(v) } }, y: { grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: c => fmtLen(Math.pow(10, c.raw)) } } } }
+  });
+}
+function lenLabel(k) { return ({ '-4': '0,1 mm', '-3': '1 mm', '-2': '1 cm', '-1': '10 cm', '0': '1 m', '1': '10 m', '2': '100 m', '3': '1 km', '4': '10 km', '5': '100 km', '6': '1.000 km', '7': '10.000 km', '8': '100.000 km', '9': '1 millón km' })[String(k)] || ''; }
+
+// ===================== Experimento 3: Juego de la cerveza =====================
+let game = null;
+$('btn-beer-start').onclick = () => {
+  if (needId()) return;
+  let r = $('beer-role').value; r = r === 'r' ? Math.floor(Math.random() * 4) : parseInt(r, 10);
+  game = { role: r, ch: bgNewChain(), p: bgSternParams() };
+  bgAdvance(game.ch);
+  $('beer-intro').classList.add('hidden'); $('beer-res').classList.add('hidden'); $('beer-play').classList.remove('hidden');
+  $('b-role').textContent = 'Usted es: ' + BG.ROLES[r];
+  initLiveChart(); renderGame(); $('b-order').value = ''; $('b-order').focus();
+};
+function initLiveChart() {
+  mkChart('ch-beer-live', {
+    type: 'line',
+    data: { labels: weeks, datasets: [
+      { label: 'Pedidos recibidos', data: [], borderColor: COLORS[0], borderWidth: 2, pointRadius: 0, tension: 0 },
+      { label: 'Sus pedidos', data: [], borderColor: COLORS[1], borderWidth: 2, pointRadius: 0, tension: 0 },
+      { label: 'Inventario neto', data: [], borderColor: COLORS[2], borderWidth: 2, pointRadius: 0, tension: 0 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Cajas') }
+  });
+}
+function renderGame() {
+  const ch = game.ch, r = game.role, s = ch.st[r];
+  $('b-week').textContent = 'Semana ' + ch.t + ' de ' + BG.WEEKS;
+  const chain = $('b-chain'); chain.textContent = '';
+  for (let i = 0; i < 4; i++) {
+    const st = ch.st[i], net = st.inv - st.back;
+    const d = document.createElement('div'); d.className = 'stage' + (i === r ? ' me' : '');
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = BG.ROLES[i] + (i === r ? ' (usted)' : '');
+    const ni = document.createElement('div'); ni.className = 'ni ' + (net < 0 ? 'neg' : ''); ni.textContent = net;
+    const pp = document.createElement('div'); pp.className = 'pipe'; pp.textContent = 'inventario neto · en camino: ' + bgSum(st.inShip);
+    d.append(nm, ni, pp); chain.append(d);
+  }
+  $('d-inc').textContent = s.incoming; $('d-rec').textContent = s.received;
+  $('d-inv').textContent = s.inv; $('d-back').textContent = s.back;
+  $('d-back').className = 'v' + (s.back > 0 ? ' neg' : '');
+  $('d-sl').textContent = bgSupplyLine(ch, r); $('d-cost').textContent = '$' + nf(s.cost, 2);
+}
+function submitOrder() {
+  const v = parseInt($('b-order').value, 10);
+  if (!isFinite(v) || v < 0) { $('b-order').focus(); return; }
+  const orders = [null, null, null, null]; orders[game.role] = v;
+  bgDecide(game.ch, orders, game.p);
+  const h = game.ch.st[game.role].h, c = charts['ch-beer-live'];
+  c.data.datasets[0].data = h.inc.slice(); c.data.datasets[1].data = h.ord.slice(); c.data.datasets[2].data = h.net.slice(); c.update();
+  if (game.ch.t >= BG.WEEKS) return finishGame();
+  bgAdvance(game.ch); renderGame(); $('b-order').value = ''; $('b-order').focus();
+}
+$('btn-order').onclick = submitOrder;
+$('b-order').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitOrder(); } };
+
+function finishGame() {
+  const sum = bgSummary(game.ch, game.role), e = sum.est, h = game.ch.st[game.role].h;
+  me.beerPlays = (me.beerPlays || 0) + 1;
+  me.beer = {
+    role: sum.role, cost: sum.cost, teamCost: sum.teamCost, bench: sum.bench, ratio: sum.ratio, roleRatio: sum.roleRatio, amp: sum.amp, peak: sum.peak, peakWeek: sum.peakWeek,
+    estOk: !!e.ok, wsl: e.ok ? e.WSL : null, sat: e.ok ? e.SAT : null, ets: e.ok ? e.ETS : null, teo: e.TEO ?? null, r2: e.r2 ?? null,
+    orders: h.ord.slice(), net: h.net.slice(), ts: new Date().toISOString()
+  };
+  game.result = { sum, fit: e.fit || null, chain: game.ch };
+  save();
+  $('beer-play').classList.add('hidden'); $('beer-res').classList.remove('hidden');
+  showBeerResults(game.result);
+}
+
+function tile(k, v, r) {
+  const d = document.createElement('div'); d.className = 'tile';
+  const a = document.createElement('div'); a.className = 'k'; a.textContent = k;
+  const b = document.createElement('div'); b.className = 'v'; b.textContent = v;
+  d.append(a, b); if (r) { const c = document.createElement('div'); c.className = 'r'; c.textContent = r; d.append(c); }
+  return d;
+}
+function legendInto(id, items) {
+  const el = $(id); el.textContent = '';
+  items.forEach(([name, color, dash]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = color; if (dash) i.style.opacity = .6; s.append(i, document.createTextNode(name)); el.append(s); });
+}
+function showBeerResults(res) {
+  const { sum, fit, chain } = res, role = sum.role;
+  const tl = $('beer-tiles'); tl.textContent = '';
+  tl.append(
+    tile('Su costo (' + sum.roleName + ')', '$' + nf(sum.cost, 1), 'Referencia para su rol: $' + nf(sum.roleBench, 1)),
+    tile('Costo total del equipo', '$' + nf(sum.teamCost, 1), nf(sum.ratio, 1) + ' veces la política de referencia ($' + nf(sum.bench, 0) + ')'),
+    tile('Amplificación de sus pedidos', nf(sum.amp, 1) + '×', 'Desviación de sus pedidos / desviación de la demanda final'),
+    tile('Pedido máximo', nf(sum.peak) + ' cajas', 'Semana ' + sum.peakWeek + ' · la demanda final nunca pasó de 8'));
+  const ds = (key) => chain.st.map((s, i) => ({ label: BG.ROLES[i], data: s.h[key], borderColor: COLORS[i], borderWidth: i === role ? 3 : 1.6, pointRadius: 0, tension: 0 }));
+  const ordSets = ds('ord'); ordSets.push({ label: 'Demanda del consumidor', data: demandSeries, borderColor: INK, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 });
+  mkChart('ch-beer-ord', { type: 'line', data: { labels: weeks, datasets: ordSets }, options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Cajas por semana') } });
+  mkChart('ch-beer-net', { type: 'line', data: { labels: weeks, datasets: ds('net') }, options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Cajas') } });
+  const lg = BG.ROLES.map((n, i) => [n + (i === role ? ' (usted)' : ''), COLORS[i]]);
+  legendInto('lg1', lg.concat([['Demanda del consumidor', INK, true]])); legendInto('lg2', lg);
+
+  const e = sum.est, box = $('beer-est'); box.textContent = '';
+  if (e.ok) {
+    const t = document.createElement('table');
+    const rowsE = [
+      ['Peso de la línea de suministro (WSL)', nf(e.WSL, 2), '0,34', '1,00'],
+      ['Tiempo de ajuste del inventario (SAT, semanas)', nf(e.SAT, 2), '3,85', '—'],
+      ['Stock total deseado (ETS*, cajas)', nf(e.ETS, 1), '17', '—'],
+      ['Tiempo de suavización de la demanda (semanas)', nf(e.TEO, 1), '1,82', '—'],
+      ['Ajuste de la regla (R²)', nf(e.r2, 2), '0,71', '—']];
+    const th = document.createElement('tr');['Parámetro', 'Usted', 'Promedio Sterman', 'Ideal'].forEach(x => { const c = document.createElement('th'); c.textContent = x; th.append(c); });
+    t.append(th);
+    rowsE.forEach(r => { const tr = document.createElement('tr'); r.forEach(x => { const c = document.createElement('td'); c.textContent = x; tr.append(c); }); t.append(tr); });
+    box.append(t);
+  } else {
+    const p = document.createElement('p'); p.className = 'note'; p.textContent = e.reason || 'No fue posible estimar la regla.'; box.append(p);
+  }
+  const h = chain.st[role].h;
+  mkChart('ch-beer-fit', {
+    type: 'line',
+    data: { labels: weeks, datasets: [{ data: h.ord, borderColor: COLORS[1], borderWidth: 2, pointRadius: 0 }].concat(fit ? [{ data: fit.map(v => Math.round(v * 10) / 10), borderColor: REF, borderDash: [5, 4], borderWidth: 2, pointRadius: 0 }] : []) },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: axes('Semana', 'Cajas por semana') }
+  });
+  // Interpretación automática
+  const it = $('beer-interp'); it.textContent = '';
+  const ps = [];
+  const minN = Math.min(...h.net), maxN = Math.max(...h.net);
+  if (minN < 0 && maxN > 2 * BG.INV0) ps.push('Su inventario pasó de un faltante de ' + (-minN) + ' cajas a un exceso de ' + maxN + ' cajas. Es el patrón de oscilación que Sterman encontró en casi todos los equipos, aunque la demanda solo cambió una vez.');
+  else if (minN < 0) ps.push('Su eslabón acumuló pedidos pendientes (hasta ' + (-minN) + ' cajas), pero evitó un exceso grande de inventario.');
+  else ps.push('Su eslabón no tuvo pedidos pendientes durante el juego.');
+  if (sum.amp > 1.5) ps.push('Sus pedidos variaron ' + nf(sum.amp, 1) + ' veces más que la demanda final: hubo amplificación (efecto látigo).');
+  if (e.ok) {
+    if (e.WSL < 0.5) ps.push('Usted consideró aproximadamente el ' + nf(Math.max(0, e.WSL) * 100) + ' % de lo que ya estaba pedido y en camino. Ignorar la línea de suministro es, según Sterman, la causa principal de la oscilación: se sigue pidiendo para cerrar una brecha que los pedidos en tránsito ya van a cerrar.');
+    else ps.push('Usted dio un peso alto a la línea de suministro (WSL = ' + nf(e.WSL, 2) + '). Solo el 25 % de los jugadores de Sterman consideró más de la mitad de lo pedido y aún no recibido.');
+    if (e.r2 >= 0.6) ps.push('La regla simple de tres señales (pedidos recibidos, inventario y línea de suministro) explica el ' + nf(e.r2 * 100) + ' % de la variación de sus pedidos. En el estudio original explicó el 71 %.');
+  }
+  ps.push('Costo del equipo: ' + nf(sum.ratio, 1) + ' veces el de una política que considera toda la línea de suministro. Sterman reporta que los equipos novatos tienen costos unas 10 veces mayores que el óptimo.');
+  ps.forEach(t => { const p = document.createElement('p'); p.textContent = t; it.append(p); });
+}
+$('btn-beer-again').onclick = () => { $('beer-res').classList.add('hidden'); $('beer-intro').classList.remove('hidden'); window.scrollTo(0, 0); };
+
+// ===================== Panel del grupo =====================
+function updateGroupFilter() {
+  const sel = $('f-grupo'), cur = sel.value;
+  const gs = [...new Set(rows.map(r => r.grupo))].sort();
+  sel.textContent = '';
+  const o = document.createElement('option'); o.value = '*'; o.textContent = 'Todos los grupos'; sel.append(o);
+  gs.forEach(g => { const op = document.createElement('option'); op.value = g; op.textContent = g; sel.append(op); });
+  sel.value = gs.includes(cur) ? cur : '*';
+}
+$('f-grupo').onchange = renderPanel;
+function median(a) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function mean(a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; }
+
+function panelRows() {
+  let rs = rows.slice();
+  if (!dbReady) { // sin base compartida: mostrar solo el resultado propio
+    rs = (me.wason || me.papel || me.beer) ? [cleanRow('local', payload())] : [];
+  }
+  const g = $('f-grupo').value; if (g && g !== '*') rs = rs.filter(r => r.grupo === g);
+  return rs;
+}
+function renderPanel() {
+  const rs = panelRows();
+  const W = rs.filter(r => r.wason && r.wason.sel.length), P = rs.filter(r => r.papel && r.papel.m > 0), B = rs.filter(r => r.beer && r.beer.orders.length === BG.WEEKS);
+  const Be = B.filter(r => r.beer.estOk && r.beer.wsl != null);
+  const k = $('kpis'); k.textContent = '';
+  const pc = W.length ? W.filter(r => r.wason.correct).length / W.length * 100 : null;
+  const medP = median(P.map(r => r.papel.m));
+  const wslM = mean(Be.map(r => r.beer.wsl));
+  const half = Be.length ? Be.filter(r => r.beer.wsl > 0.5).length / Be.length * 100 : null;
+  k.append(
+    tile('Participantes', nf(rs.length), W.length + ' cartas · ' + P.length + ' papel · ' + B.length + ' cerveza'),
+    tile('Cartas: respuesta correcta', pc == null ? '—' : nf(pc) + ' %', 'Referencia: menos del 4 %'),
+    tile('Papel: mediana de las estimaciones', fmtLen(medP), 'Valor real: 440.000 km'),
+    tile('Cerveza: costo del equipo', B.length ? nf(mean(B.map(r => r.beer.ratio)), 1) + '×' : '—', 'Promedio respecto a la política de referencia'),
+    tile('Cerveza: WSL promedio', wslM == null ? '—' : nf(wslM, 2), 'Referencia Sterman: 0,34 · ideal: 1'),
+    tile('Consideró más de la mitad de la línea', half == null ? '—' : nf(half) + ' %', 'Referencia Sterman: 25 %'));
+
+  // Wason
+  const cats = ['E y 7 (correcta)', 'Solo E', 'E y 4', 'Otra combinación'];
+  const cnt = [0, 0, 0, 0];
+  W.forEach(r => { const s = r.wason.sel.join(','); cnt[s === 'E,7' ? 0 : s === 'E' ? 1 : s === 'E,4' ? 2 : 3]++; });
+  mkChart('ch-p-wason', {
+    type: 'bar', data: { labels: cats, datasets: [{ data: cnt.map(c => W.length ? c / W.length * 100 : 0), backgroundColor: [COLORS[2], COLORS[0], COLORS[0], COLORS[0]], borderRadius: 4, maxBarThickness: 48 }] },
+    options: { maintainAspectRatio: false, scales: axes('', '% de participantes', { y: { min: 0, max: 100 }, x: { grid: { display: false } } }), plugins: { tooltip: { callbacks: { label: c => nf(c.raw, 0) + ' % (' + cnt[c.dataIndex] + ' personas)' } } } }
+  });
+  // Papel
+  const bins = []; for (let b = -4; b <= 9; b++) bins.push(b);
+  const pc2 = bins.map(() => 0);
+  P.forEach(r => { let b = Math.floor(Math.log10(r.papel.m)); b = Math.max(-4, Math.min(9, b)); pc2[b + 4]++; });
+  const trueBin = Math.floor(Math.log10(PAPER_TRUE));
+  mkChart('ch-p-papel', {
+    type: 'bar', data: { labels: bins.map(b => lenLabel(b)), datasets: [{ data: pc2, backgroundColor: bins.map(b => b === trueBin ? COLORS[2] : COLORS[0]), borderRadius: 4 }] },
+    options: { maintainAspectRatio: false, scales: axes('Orden de magnitud de la estimación (la barra verde contiene el valor real)', 'Participantes', { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }) }
+  });
+  // Pedidos
+  const oSets = B.slice(0, 200).map(r => ({ label: r.alias + ' (' + (BG.ROLES[r.beer.role] || '') + ')', data: r.beer.orders, borderColor: 'rgba(37,125,224,.35)', borderWidth: 1.4, pointRadius: 0, tension: 0 }));
+  oSets.push({ label: 'Demanda del consumidor', data: demandSeries, borderColor: INK, borderWidth: 2, borderDash: [5, 4], pointRadius: 0 });
+  mkChart('ch-p-orders', { type: 'line', data: { labels: weeks, datasets: oSets }, options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false }, scales: axes('Semana', 'Cajas pedidas por semana') } });
+  // WSL vs costo
+  const pts = Be.map(r => ({ x: Math.max(-0.5, Math.min(1.5, r.beer.wsl)), y: r.beer.ratio, n: r.alias, role: r.beer.role }));
+  const ys = pts.map(p => p.y); const ymax = ys.length ? Math.max(...ys) * 1.1 : 10;
+  mkChart('ch-p-wsl', {
+    type: 'scatter', data: { datasets: [
+      { data: pts, backgroundColor: pts.map(p => COLORS[p.role] || COLORS[0]), pointRadius: 6, pointHoverRadius: 8, borderColor: '#fff', borderWidth: 2 },
+      { type: 'line', data: [{ x: 0.34, y: 0 }, { x: 0.34, y: ymax }], borderColor: REF, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }] },
+    options: { maintainAspectRatio: false, scales: axes('WSL estimado (color = rol)', 'Costo del equipo / referencia', { x: { min: -0.5, max: 1.5 }, y: { beginAtZero: true } }),
+      plugins: { tooltip: { filter: c => c.datasetIndex === 0, callbacks: { label: c => c.raw.n + ' · ' + (BG.ROLES[c.raw.role] || '') + ' · WSL ' + nf(c.raw.x, 2) + ' · costo ' + nf(c.raw.y, 1) + '×' } } } }
+  });
+  // Tabla
+  const tb = document.querySelector('#tbl tbody'); tb.textContent = '';
+  rs.slice().sort((a, b) => a.alias.localeCompare(b.alias)).forEach(r => {
+    const tr = document.createElement('tr');
+    const cells = [r.alias, r.grupo,
+      r.wason && r.wason.sel.length ? (r.wason.sel.join(' y ') + (r.wason.correct ? ' ✓' : '')) : '—',
+      r.papel ? fmtLen(r.papel.m) : '—',
+      r.beer ? (BG.ROLES[r.beer.role] || '—') : '—',
+      r.beer ? '$' + nf(r.beer.cost, 1) : '—', r.beer ? nf(r.beer.ratio, 1) + '×' : '—', r.beer ? nf(r.beer.amp, 1) : '—',
+      r.beer && r.beer.estOk ? nf(r.beer.wsl, 2) : '—', r.beer && r.beer.estOk ? nf(r.beer.sat, 2) : '—', r.beer && r.beer.r2 != null ? nf(r.beer.r2, 2) : '—'];
+    cells.forEach(c => { const td = document.createElement('td'); td.textContent = c; tr.append(td); });
+    tb.append(tr);
+  });
+  if (!rs.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 11; td.className = 'note'; td.textContent = 'Aún no hay resultados para este filtro.'; tr.append(td); tb.append(tr); }
+}
+
+function csvText() {
+  const rs = panelRows();
+  const q = v => { const s = v == null ? '' : String(v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const head = ['participante', 'grupo', 'wason_seleccion', 'wason_correcta', 'papel_estimacion_m', 'cerveza_rol', 'cerveza_costo_propio', 'cerveza_costo_equipo_ratio', 'cerveza_amplificacion', 'cerveza_pedido_max', 'wsl', 'sat', 'ets', 'teo', 'r2'].concat(weeks.map(w => 'pedido_s' + w)).concat(weeks.map(w => 'inv_neto_s' + w));
+  const lines = [head.join(',')];
+  rs.forEach(r => {
+    const b = r.beer || {};
+    lines.push([r.alias, r.grupo, r.wason ? r.wason.sel.join('+') : '', r.wason ? (r.wason.correct ? 1 : 0) : '', r.papel ? r.papel.m : '', r.beer ? BG.ROLES[b.role] : '', b.cost, b.ratio, b.amp, b.peak, b.wsl, b.sat, b.ets, b.teo, b.r2]
+      .concat(weeks.map((w, i) => b.orders ? b.orders[i] : '')).concat(weeks.map((w, i) => b.net ? b.net[i] : '')).map(q).join(','));
+  });
+  return lines.join('\n');
+}
+$('btn-csv').onclick = async () => {
+  const txt = csvText(), st = $('csv-status');
+  st.classList.remove('hidden');
+  try { await navigator.clipboard.writeText(txt); st.className = 'status ok'; st.textContent = 'Tabla copiada. Péguela en Excel o en Hojas de cálculo.'; $('csv-out').classList.add('hidden'); }
+  catch (e) { st.className = 'status'; st.textContent = 'No se pudo copiar automáticamente: seleccione el texto de abajo y cópielo.'; $('csv-out').value = txt; $('csv-out').classList.remove('hidden'); $('csv-out').select(); }
+};
+$('btn-copycode').onclick = async () => { try { await navigator.clipboard.writeText($('offline-code').textContent); $('copy-msg').textContent = 'Código copiado.'; } catch (e) { $('copy-msg').textContent = 'Seleccione el código y cópielo manualmente.'; } };
+
+// Importación de códigos (docente)
+async function hashId(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return 'imp-' + (h >>> 0).toString(36); }
+$('btn-import').onclick = async () => {
+  const st = $('import-status'); st.classList.remove('hidden');
+  const imp = localImports(); let ok = 0, bad = 0;
+  for (const l of $('import-txt').value.split(/\s+/).filter(l => l.startsWith(CONFIG.CODE + ':'))) {
+    try {
+      const d = JSON.parse(decodeURIComponent(escape(atob(l.slice(CONFIG.CODE.length + 1)))));
+      const r = cleanRow('x', d); if (!VALID(r)) throw new Error('vacío');
+      let h = 0; const s = r.alias + '|' + r.grupo; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      const id = 'imp-' + (h >>> 0).toString(36);
+      if (CONFIG.ENDPOINT) await remotePost(id, d); else imp[id] = d;
+      ok++;
+    } catch (e) { bad++; }
+  }
+  if (!CONFIG.ENDPOINT) saveLocalImports(imp);
+  st.className = 'status ' + (bad ? 'err' : 'ok');
+  st.textContent = ok + ' código(s) importado(s)' + (bad ? ' · ' + bad + ' con error' : '') + (CONFIG.ENDPOINT ? '.' : ' en este navegador.');
+  if (ok) $('import-txt').value = '';
+  refreshNow();
+};
+(function () { // botón para vaciar los códigos importados en modo local
+  const b = document.createElement('button'); b.className = 'btn sec'; b.textContent = 'Borrar los importados de este navegador';
+  b.onclick = () => { saveLocalImports({}); refreshNow(); const st = $('import-status'); st.classList.remove('hidden'); st.className = 'status'; st.textContent = 'Se borraron los códigos importados en este navegador.'; };
+  if (!CONFIG.ENDPOINT) $('btn-import').parentNode.after(b);
+})();
+
+// ===================== Arranque =====================
+refreshChecks(); showWason(); showPapel(); route();
+initDb();
+</script>
+</body>
+</html>
